@@ -1,69 +1,69 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090512" />
-  <title>DarkZone — Spin, Quiz & Reaction on Pi Mainnet</title>
+  <title>DarkZone — Galaxy Runner & Pi Arcade</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
-      --bg: #090512;
-      --panel: #140e24;
-      --panel-2: #1d1434;
-      --primary: #7c3aed;
+      --bg: #080511;
+      --panel: #130d24;
+      --panel-2: #1c1334;
+      --primary: #8b5cf6;
       --primary-2: #a855f7;
+      --gold: #fbbf24;
       --cyan: #22d3ee;
-      --amber: #f59e0b;
-      --text: #f5f3ff;
-      --muted: #a9a1c7;
       --success: #22c55e;
       --danger: #ef4444;
+      --text: #f5f3ff;
+      --muted: #b0a7cf;
       --border: rgba(168, 85, 247, 0.25);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #231347 0%, var(--bg) 65%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #24124a 0%, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 14px 36px;
+      padding: 14px 12px 32px;
     }
 
     .app {
-      max-width: 500px;
+      max-width: 520px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 16px;
+      padding: 14px;
     }
 
-    .header {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
 
-    .brand h1 { font-size: 1.45rem; letter-spacing: 0.4px; }
-    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .brand h1 { font-size: 1.35rem; color: #fff; }
+    .brand p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
-    .pill {
-      background: rgba(124, 58, 237, 0.22);
+    .badge {
+      background: rgba(139, 92, 246, 0.2);
       border: 1px solid var(--primary-2);
       color: #ede9fe;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -72,14 +72,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
     }
 
-    .auth-text { font-size: 0.84rem; color: var(--muted); }
-    .auth-text strong { color: var(--success); }
+    .auth-row strong { color: var(--success); }
 
-    .stats {
+    .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
@@ -89,327 +90,274 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 8px;
+      padding: 9px 6px;
       text-align: center;
     }
 
-    .stat .num { font-size: 1.15rem; font-weight: 800; color: #f3e8ff; }
+    .stat .val { font-size: 1.1rem; font-weight: 800; color: var(--gold); }
     .stat .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .game-selector {
+      display: flex;
       gap: 8px;
-      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
     }
 
-    .tab-btn {
+    .game-chip {
       background: var(--panel-2);
       border: 1px solid var(--border);
       color: var(--muted);
+      padding: 8px 12px;
       border-radius: 12px;
-      padding: 10px 6px;
-      font-size: 0.79rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .tab-btn.active {
+    .game-chip.active {
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
       color: #fff;
       border-color: transparent;
     }
 
-    .game-head {
+    /* Galaxy Runner Arena */
+    .arena-wrap {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1b0738 0%, #0d091d 75%, #161129 100%);
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    .hud {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      z-index: 8;
+      font-weight: 800;
+      font-size: 0.9rem;
+      pointer-events: none;
     }
 
-    .game-head h2 { font-size: 1.05rem; }
+    .hud-score { color: var(--gold); }
+    .hud-coins { color: #d8b4fe; }
 
-    .tag {
-      font-size: 0.74rem;
-      color: var(--cyan);
-      background: rgba(34, 211, 238, 0.1);
-      border: 1px solid rgba(34, 211, 238, 0.25);
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-weight: 700;
+    .lane-line {
+      position: absolute;
+      top: 0;
+      bottom: 72px;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.08);
     }
 
-    .desc {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-      line-height: 1.45;
+    #ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 72px;
+      background: #1a152e;
+      border-top: 2px solid var(--primary-2);
     }
 
-    .msg {
-      text-align: center;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: #f3e8ff;
-      min-height: 22px;
-      margin-bottom: 12px;
+    #player {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 42px;
+      line-height: 1;
+      z-index: 6;
+      transition: left 0.12s ease, bottom 0.16s ease, transform 0.16s ease;
     }
 
-    /* Spin Wheel */
-    .wheel-wrap {
+    #player.ducking {
+      transform: translateX(-50%) scaleY(0.65);
+    }
+
+    .entity {
+      position: absolute;
+      top: -50px;
+      font-size: 32px;
+      line-height: 1;
+      transform: translateX(-50%);
+      z-index: 5;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 5, 17, 0.86);
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .pointer {
-      width: 0;
-      height: 0;
-      border-left: 10px solid transparent;
-      border-right: 10px solid transparent;
-      border-top: 16px solid var(--amber);
-      margin-bottom: -4px;
-      z-index: 2;
-    }
-
-    .wheel {
-      width: 190px;
-      height: 190px;
-      border-radius: 50%;
-      border: 4px solid var(--primary-2);
-      background: conic-gradient(
-        #7c3aed 0deg 60deg,
-        #0891b2 60deg 120deg,
-        #d97706 120deg 180deg,
-        #6d28d9 180deg 240deg,
-        #059669 240deg 300deg,
-        #9333ea 300deg 360deg
-      );
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 2.2s cubic-bezier(0.17, 0.89, 0.32, 1.05);
-      box-shadow: 0 0 24px rgba(124, 58, 237, 0.35);
-    }
-
-    .wheel-center {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: var(--panel);
-      border: 2px solid var(--amber);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.78rem;
-      color: #fde68a;
-    }
-
-    /* Quiz */
-    .quiz-q {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 0.94rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      line-height: 1.45;
-    }
-
-    .options {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .opt-btn {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 11px 12px;
-      text-align: left;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .opt-btn.correct { background: rgba(34, 197, 94, 0.25); border-color: var(--success); }
-    .opt-btn.wrong { background: rgba(239, 68, 68, 0.25); border-color: var(--danger); }
-
-    /* Reaction Test */
-    .reaction-pad {
-      width: 100%;
-      height: 170px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 16px;
-      margin-bottom: 12px;
-      transition: background 0.15s ease;
+      padding: 20px;
+      z-index: 15;
     }
 
-    .reaction-pad.wait {
-      background: #4c1d95;
-      border-color: var(--primary-2);
-    }
-
-    .reaction-pad.go {
-      background: #15803d;
-      border-color: #86efac;
-      color: #fff;
-    }
+    .overlay h2 { font-size: 1.5rem; margin-bottom: 8px; }
+    .overlay p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+    .best-txt { color: var(--gold); font-weight: 700; font-size: 0.88rem; margin-top: 10px; }
 
     .btn {
-      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
       border: none;
       border-radius: 14px;
-      padding: 12px 16px;
+      padding: 12px 22px;
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      color: #fff;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
     }
 
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
     .btn-sm {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
       border: none;
       border-radius: 11px;
       padding: 8px 12px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      color: #fff;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
       white-space: nowrap;
     }
 
-    .boost-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
     }
 
-    .boost-bar h3 { font-size: 0.92rem; }
-    .boost-bar p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .pad-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
 
-    .footer {
+    .pad-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 12px;
+      padding: 11px 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pad-btn:active { background: var(--primary); }
+
+    .footer-links {
       display: flex;
       justify-content: center;
       gap: 18px;
       font-size: 0.82rem;
     }
 
-    .footer a { color: var(--muted); text-decoration: none; }
-    .hidden { display: none; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <main class="app">
-    <header class="card header">
+    <header class="card top-bar">
       <div class="brand">
         <h1>DarkZone</h1>
-        <p>Spin • Quiz • Reflex on Pi Mainnet</p>
+        <p>منصة الألعاب والتحديات على Pi Mainnet</p>
       </div>
-      <span class="pill" id="multPill">1x Score</span>
+      <span class="badge" id="boostBadge">1x نقاط</span>
     </header>
 
     <section class="card">
       <div class="auth-row">
-        <div class="auth-text" id="authStatus">Pioneer: <strong>Guest Mode</strong></div>
-        <button class="btn-sm" id="loginBtn" type="button">Pi Sign-In</button>
+        <div id="authStatus">اللاعب: <strong>زائر</strong></div>
+        <button class="btn-sm" id="loginBtn" type="button">دخول بـ Pi</button>
       </div>
-      <div class="stats">
+      <div class="stats-grid">
         <div class="stat">
-          <div class="num" id="scoreVal">0</div>
-          <div class="lbl">Zone Score</div>
+          <div class="val" id="totalScoreEl">0</div>
+          <div class="lbl">مجموع النقاط</div>
         </div>
         <div class="stat">
-          <div class="num" id="rankVal">Novice</div>
-          <div class="lbl">Rank</div>
+          <div class="val" id="totalCoinsEl">0</div>
+          <div class="lbl">عملات 🪙</div>
         </div>
         <div class="stat">
-          <div class="num" id="winsVal">0</div>
-          <div class="lbl">Wins</div>
+          <div class="val" id="rankEl">مبتدئ</div>
+          <div class="lbl">الرتبة</div>
         </div>
       </div>
     </section>
 
     <section class="card">
-      <div class="tabs">
-        <button class="tab-btn active" data-game="spin" type="button">1. Spin Wheel</button>
-        <button class="tab-btn" data-game="quiz" type="button">2. Quiz Pi</button>
-        <button class="tab-btn" data-game="reaction" type="button">3. Reaction</button>
+      <div class="game-selector">
+        <button class="game-chip active" type="button">🚀 Galaxy Runner</button>
+        <button class="game-chip" type="button" onclick="alert('أرسل الكود التالي باش نضيفو لعبة ثانية هنا!')">➕ لعبة قادمة</button>
       </div>
 
-      <!-- 1. Spin Wheel -->
-      <div id="game-spin">
-        <div class="game-head">
-          <h2>Spin Wheel</h2>
-          <span class="tag" id="spinStatusTag">Ready</span>
+      <div class="arena-wrap" id="arena">
+        <div class="hud">
+          <div class="hud-score" id="runScore">Score: 0</div>
+          <div class="hud-coins" id="runCoins">🪙 0</div>
         </div>
-        <p class="desc">Spin the DarkZone wheel to win instant bonus points for your Pioneer rank.</p>
-        <div class="msg" id="spinMsg">Tap Spin Wheel to test your luck</div>
-        <div class="wheel-wrap">
-          <div class="pointer"></div>
-          <div class="wheel" id="wheel">
-            <div class="wheel-center">PI ZONE</div>
-          </div>
+        <div class="lane-line" style="left: 33.33%;"></div>
+        <div class="lane-line" style="left: 66.66%;"></div>
+        <div id="player">🚀</div>
+        <div id="ground"></div>
+
+        <div class="overlay" id="startOverlay">
+          <h2>🚀 Galaxy Runner</h2>
+          <p>اجمع العملات 🪙 وتفادى الحواجز<br>اسحب يمين/يسار/فوق/تحت أو استعمل الأزرار</p>
+          <button class="btn" id="startBtn" type="button">▶️ ابدأ اللعب</button>
+          <div class="best-txt" id="bestTxt">أفضل نتيجة: 0</div>
         </div>
-        <button class="btn" id="spinBtn" type="button">Spin Wheel</button>
+
+        <div class="overlay hidden" id="overOverlay">
+          <h2>💥 انتهت الجولة!</h2>
+          <p id="summaryTxt"></p>
+          <button class="btn" id="retryBtn" type="button">🔁 العب مرة أخرى</button>
+          <button class="btn-ghost" id="homeBtn" type="button">🏠 شاشة البداية</button>
+        </div>
       </div>
 
-      <!-- 2. Quiz Pi -->
-      <div id="game-quiz" class="hidden">
-        <div class="game-head">
-          <h2>Quiz Pi</h2>
-          <span class="tag" id="quizProgTag">Q 1/5</span>
-        </div>
-        <p class="desc">Answer Pi Network & Web3 questions. Each correct answer = +25 pts.</p>
-        <div class="msg" id="quizMsg">Select the best answer</div>
-        <div class="quiz-q" id="quizQuestion"></div>
-        <div class="options" id="quizOptions"></div>
-        <button class="btn" id="quizNextBtn" type="button">Next Question</button>
-      </div>
-
-      <!-- 3. Reaction Test -->
-      <div id="game-reaction" class="hidden">
-        <div class="game-head">
-          <h2>Reaction Test</h2>
-          <span class="tag" id="bestMsTag">Best: -- ms</span>
-        </div>
-        <p class="desc">Wait for the pad to turn GREEN, then tap as fast as you can.</p>
-        <div class="msg" id="reactMsg">Tap the box below to start</div>
-        <button class="reaction-pad" id="reactPad" type="button">Tap to Start Reaction Test</button>
+      <div class="pad-controls">
+        <button class="pad-btn" type="button" onclick="moveDir('left')">⬅️ يسار</button>
+        <button class="pad-btn" type="button" onclick="moveDir('right')">يمين ➡️</button>
+        <button class="pad-btn" type="button" onclick="moveDir('up')">⬆️ قفز</button>
+        <button class="pad-btn" type="button" onclick="moveDir('down')">⬇️ انخفاض</button>
       </div>
     </section>
 
-    <section class="card boost-bar">
+    <section class="card top-bar">
       <div>
-        <h3>2x Zone Score Boost</h3>
-        <p>Double points earned across Spin, Quiz & Reaction.</p>
+        <div style="font-weight:700;font-size:0.9rem">مضاعف النقاط 2x Boost</div>
+        <div style="font-size:0.76rem;color:var(--muted)">ضاعف نقاطك في Galaxy Runner</div>
       </div>
-      <button class="btn-sm" id="boostBtn" type="button">Boost (0.1 π)</button>
+      <button class="btn-sm" id="boostBtn" type="button">تفعيل (0.1 π)</button>
     </section>
 
-    <footer class="footer">
-      <a href="/privacy.html">Privacy Policy</a>
-      <a href="/terms.html">Terms of Service</a>
+    <footer class="footer-links">
+      <a href="/privacy.html">سياسة الخصوصية</a>
+      <a href="/terms.html">شروط الاستخدام</a>
     </footer>
   </main>
 
@@ -419,223 +367,233 @@
       try { Pi.init({ version: "2.0", sandbox: false }); } catch (e) {}
     }
 
-    let score = Number(localStorage.getItem("dz_score") || 0);
-    let wins = Number(localStorage.getItem("dz_wins") || 0);
+    let totalScore = Number(localStorage.getItem("dz_total_score") || 0);
+    let totalCoins = Number(localStorage.getItem("dz_total_coins") || 0);
+    let bestRun = Number(localStorage.getItem("dz_best_run") || 0);
     let mult = localStorage.getItem("dz_mult") === "2" ? 2 : 1;
     let currentUser = null;
 
-    const scoreEl = document.getElementById("scoreVal");
-    const rankEl = document.getElementById("rankVal");
-    const winsEl = document.getElementById("winsVal");
-    const multPill = document.getElementById("multPill");
+    const totalScoreEl = document.getElementById("totalScoreEl");
+    const totalCoinsEl = document.getElementById("totalCoinsEl");
+    const rankEl = document.getElementById("rankEl");
+    const bestTxt = document.getElementById("bestTxt");
+    const boostBadge = document.getElementById("boostBadge");
 
     function getRank(pts) {
-      if (pts >= 1000) return "Overlord";
-      if (pts >= 400) return "Phantom";
-      if (pts >= 150) return "Hunter";
-      return "Novice";
+      if (pts >= 2000) return "أسطورة الفضاء";
+      if (pts >= 800) return "قائد المجرة";
+      if (pts >= 250) return "مغامر";
+      return "مبتدئ";
     }
 
-    function syncStats() {
-      scoreEl.textContent = score;
-      rankEl.textContent = getRank(score);
-      winsEl.textContent = wins;
-      multPill.textContent = mult === 2 ? "2x Score Active" : "1x Score";
-      localStorage.setItem("dz_score", String(score));
-      localStorage.setItem("dz_wins", String(wins));
+    function syncProfile() {
+      totalScoreEl.textContent = totalScore;
+      totalCoinsEl.textContent = totalCoins;
+      rankEl.textContent = getRank(totalScore);
+      bestTxt.textContent = "أفضل نتيجة: " + bestRun;
+      boostBadge.textContent = mult === 2 ? "2x نقاط مفعل" : "1x نقاط";
+      localStorage.setItem("dz_total_score", String(totalScore));
+      localStorage.setItem("dz_total_coins", String(totalCoins));
+      localStorage.setItem("dz_best_run", String(bestRun));
       localStorage.setItem("dz_mult", String(mult));
     }
 
-    function addPoints(basePts, isWin = false) {
-      score += basePts * mult;
-      if (isWin) wins += 1;
-      syncStats();
+    syncProfile();
+
+    // Galaxy Runner logic
+    const lanesX = [16.66, 50, 83.33];
+    let lane = 1, runScore = 0, runCoins = 0, speed = 4.5;
+    let playing = false, jumping = false, ducking = false;
+    let items = [], tickId = null, spawnId = null;
+
+    const arena = document.getElementById("arena");
+    const player = document.getElementById("player");
+    const runScoreEl = document.getElementById("runScore");
+    const runCoinsEl = document.getElementById("runCoins");
+    const startOverlay = document.getElementById("startOverlay");
+    const overOverlay = document.getElementById("overOverlay");
+    const summaryTxt = document.getElementById("summaryTxt");
+
+    function renderPlayerLane() {
+      player.style.left = lanesX[lane] + "%";
     }
 
-    syncStats();
+    function clearEntities() {
+      items.forEach(item => item.el.remove());
+      items = [];
+    }
 
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const g = btn.dataset.game;
-        ["spin", "quiz", "reaction"].forEach(id => {
-          document.getElementById("game-" + id).classList.toggle("hidden", id !== g);
-        });
-      });
-    });
+    function startRunner() {
+      clearInterval(tickId);
+      clearInterval(spawnId);
+      clearEntities();
 
-    // 1. Spin Wheel
-    const wheel = document.getElementById("wheel");
-    const spinBtn = document.getElementById("spinBtn");
-    const spinMsg = document.getElementById("spinMsg");
-    const spinTag = document.getElementById("spinStatusTag");
-    let currentDeg = 0;
-    const rewards = [10, 20, 35, 15, 50, 25];
+      lane = 1;
+      runScore = 0;
+      runCoins = 0;
+      speed = 4.5;
+      jumping = false;
+      ducking = false;
+      playing = true;
 
-    spinBtn.addEventListener("click", () => {
-      spinBtn.disabled = true;
-      spinTag.textContent = "Spinning...";
-      const idx = Math.floor(Math.random() * rewards.length);
-      const pts = rewards[idx];
-      currentDeg += 1080 + idx * 60 + 20;
-      wheel.style.transform = `rotate(${currentDeg}deg)`;
+      player.classList.remove("ducking");
+      player.style.bottom = "84px";
+      renderPlayerLane();
 
-      setTimeout(() => {
-        addPoints(pts, pts >= 25);
-        spinMsg.textContent = `You won +${pts * mult} Zone Points!`;
-        spinTag.textContent = "Ready";
-        spinBtn.disabled = false;
-      }, 2250);
-    });
+      runScoreEl.textContent = "Score: 0";
+      runCoinsEl.textContent = "🪙 0";
+      startOverlay.classList.add("hidden");
+      overOverlay.classList.add("hidden");
 
-    // 2. Quiz Pi
-    const questions = [
-      {
-        q: "Where do Pi Network ecosystem apps run natively?",
-        opts: ["Inside Pi Browser", "Only on desktop terminals", "Only offline"],
-        ans: 0
-      },
-      {
-        q: "How many points does each correct Quiz Pi answer award?",
-        opts: ["5 points", "25 points", "100 points"],
-        ans: 1
-      },
-      {
-        q: "Which SDK enables Pi authentication and payments in web apps?",
-        opts: ["Pi SDK", "Bluetooth SDK", "FTP SDK"],
-        ans: 0
-      },
-      {
-        q: "What helps verify real human Pioneers in the Pi ecosystem?",
-        opts: ["Pi KYC verification", "Random guessing", "Skipping login"],
-        ans: 0
-      },
-      {
-        q: "What is the name of this multi-game arena?",
-        opts: ["DarkZone", "CloudPad", "PixelVault"],
-        ans: 0
-      }
-    ];
+      tickId = setInterval(gameTick, 25);
+      spawnId = setInterval(spawnEntity, 750);
+    }
 
-    let qIdx = 0, qAnswered = false;
-    const qEl = document.getElementById("quizQuestion");
-    const optsEl = document.getElementById("quizOptions");
-    const quizMsg = document.getElementById("quizMsg");
-    const quizProgTag = document.getElementById("quizProgTag");
-    const quizNextBtn = document.getElementById("quizNextBtn");
+    function spawnEntity() {
+      if (!playing) return;
+      const isCoin = Math.random() > 0.45;
+      const l = Math.floor(Math.random() * 3);
+      const el = document.createElement("div");
+      el.className = "entity";
+      el.textContent = isCoin ? "🪙" : ["🚧", "☄️", "🛸", "🧱"][Math.floor(Math.random() * 4)];
+      el.style.left = lanesX[l] + "%";
+      el.style.top = "-45px";
+      arena.appendChild(el);
+      items.push({ el, lane: l, y: -45, isCoin });
+    }
 
-    function renderQuestion() {
-      qAnswered = false;
-      const item = questions[qIdx];
-      quizProgTag.textContent = `Q ${qIdx + 1}/${questions.length}`;
-      qEl.textContent = item.q;
-      optsEl.innerHTML = "";
-      quizMsg.textContent = "Choose your answer (+25 pts)";
+    function gameTick() {
+      if (!playing) return;
+      runScore += 1 * mult;
+      if (runScore % 400 === 0) speed = Math.min(speed + 0.4, 11);
 
-      item.opts.forEach((optText, i) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "opt-btn";
-        b.textContent = optText;
-        b.addEventListener("click", () => {
-          if (qAnswered) return;
-          qAnswered = true;
-          const allBtns = optsEl.querySelectorAll(".opt-btn");
-          allBtns[item.ans].classList.add("correct");
-          if (i === item.ans) {
-            addPoints(25, true);
-            quizMsg.textContent = `Correct! +${25 * mult} pts`;
-          } else {
-            b.classList.add("wrong");
-            quizMsg.textContent = "Not quite! Check the highlighted answer.";
+      runScoreEl.textContent = "Score: " + runScore;
+      runCoinsEl.textContent = "🪙 " + runCoins;
+
+      const hitTop = arena.clientHeight - 135;
+      const hitBottom = arena.clientHeight - 75;
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += speed;
+        it.el.style.top = it.y + "px";
+
+        const sameLane = it.lane === lane;
+        const inHitZone = it.y >= hitTop && it.y <= hitBottom;
+
+        if (sameLane && inHitZone) {
+          if (it.isCoin) {
+            runCoins += 1;
+            runScore += 15 * mult;
+            it.el.remove();
+            items.splice(i, 1);
+            continue;
+          } else if (!jumping) {
+            finishRunner();
+            return;
           }
-        });
-        optsEl.appendChild(b);
-      });
+        }
+
+        if (it.y > arena.clientHeight + 30) {
+          it.el.remove();
+          items.splice(i, 1);
+        }
+      }
     }
 
-    quizNextBtn.addEventListener("click", () => {
-      qIdx = (qIdx + 1) % questions.length;
-      renderQuestion();
-    });
+    function finishRunner() {
+      playing = false;
+      clearInterval(tickId);
+      clearInterval(spawnId);
 
-    renderQuestion();
+      if (runScore > bestRun) bestRun = runScore;
+      totalScore += runScore;
+      totalCoins += runCoins;
+      syncProfile();
 
-    // 3. Reaction Test
-    const reactPad = document.getElementById("reactPad");
-    const reactMsg = document.getElementById("reactMsg");
-    const bestMsTag = document.getElementById("bestMsTag");
-    let reactState = "idle"; // idle | wait | go
-    let goTime = 0;
-    let waitTimeout = null;
-    let bestMs = Number(localStorage.getItem("dz_best_ms") || 0);
+      summaryTxt.innerHTML = `نقاط الجولة: <b>${runScore}</b><br>عملات جمعتها: <b>${runCoins} 🪙</b><br>أفضل نتيجة: <b>${bestRun}</b>`;
+      overOverlay.classList.remove("hidden");
+    }
 
-    if (bestMs > 0) bestMsTag.textContent = `Best: ${bestMs} ms`;
-
-    reactPad.addEventListener("click", () => {
-      if (reactState === "idle") {
-        reactState = "wait";
-        reactPad.className = "reaction-pad wait";
-        reactPad.textContent = "Wait for GREEN...";
-        reactMsg.textContent = "Hold steady, do not tap early!";
-        const delay = 1400 + Math.floor(Math.random() * 2200);
-        waitTimeout = setTimeout(() => {
-          reactState = "go";
-          goTime = performance.now();
-          reactPad.className = "reaction-pad go";
-          reactPad.textContent = "TAP NOW!";
-          reactMsg.textContent = "Go! Tap as fast as possible!";
-        }, delay);
-      } else if (reactState === "wait") {
-        clearTimeout(waitTimeout);
-        reactState = "idle";
-        reactPad.className = "reaction-pad";
-        reactPad.textContent = "Too Early! Tap to Retry";
-        reactMsg.textContent = "You tapped before GREEN appeared.";
-      } else if (reactState === "go") {
-        const ms = Math.round(performance.now() - goTime);
-        reactState = "idle";
-        reactPad.className = "reaction-pad";
-        reactPad.textContent = `${ms} ms — Tap to Play Again`;
-
-        const pts = ms < 260 ? 35 : ms < 400 ? 20 : 10;
-        addPoints(pts, ms < 350);
-
-        if (bestMs === 0 || ms < bestMs) {
-          bestMs = ms;
-          localStorage.setItem("dz_best_ms", String(bestMs));
-          bestMsTag.textContent = `Best: ${bestMs} ms`;
-        }
-        reactMsg.textContent = `Reaction: ${ms} ms (+${pts * mult} pts)`;
+    window.moveDir = function(dir) {
+      if (!playing) return;
+      if (dir === "left" && lane > 0) lane -= 1;
+      if (dir === "right" && lane < 2) lane += 1;
+      if (dir === "up" && !jumping) {
+        jumping = true;
+        player.style.bottom = "175px";
+        setTimeout(() => {
+          player.style.bottom = "84px";
+          jumping = false;
+        }, 420);
       }
+      if (dir === "down" && !ducking && !jumping) {
+        ducking = true;
+        player.classList.add("ducking");
+        setTimeout(() => {
+          player.classList.remove("ducking");
+          ducking = false;
+        }, 320);
+      }
+      renderPlayerLane();
+    };
+
+    document.getElementById("startBtn").addEventListener("click", startRunner);
+    document.getElementById("retryBtn").addEventListener("click", startRunner);
+    document.getElementById("homeBtn").addEventListener("click", () => {
+      overOverlay.classList.add("hidden");
+      startOverlay.classList.remove("hidden");
     });
 
-    // Pi Sign-In & Boost
+    let touchX = 0, touchY = 0;
+    arena.addEventListener("touchstart", e => {
+      touchX = e.touches[0].clientX;
+      touchY = e.touches[0].clientY;
+    }, { passive: true });
+
+    arena.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - touchX;
+      const dy = e.changedTouches[0].clientY - touchY;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        if (dx > 28) moveDir("right");
+        else if (dx < -28) moveDir("left");
+      } else {
+        if (dy < -28) moveDir("up");
+        else if (dy > 28) moveDir("down");
+      }
+    }, { passive: true });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") moveDir("left");
+      if (e.key === "ArrowRight") moveDir("right");
+      if (e.key === "ArrowUp") moveDir("up");
+      if (e.key === "ArrowDown") moveDir("down");
+    });
+
+    // Pi SDK login & boost
     const authStatus = document.getElementById("authStatus");
     document.getElementById("loginBtn").addEventListener("click", async () => {
       if (!Pi || typeof Pi.authenticate !== "function") {
-        authStatus.innerHTML = "Open in <strong>Pi Browser</strong> to sign in";
+        authStatus.innerHTML = "افتح داخل <strong>Pi Browser</strong> لتسجيل الدخول";
         return;
       }
       try {
         const auth = await Pi.authenticate(["username", "payments"], () => {});
         currentUser = auth.user;
-        authStatus.innerHTML = `Pioneer: <strong>@${auth.user.username}</strong>`;
-      } catch (e) {
-        authStatus.innerHTML = "Pioneer: <strong>Guest Mode</strong>";
+        authStatus.innerHTML = `اللاعب: <strong>@${auth.user.username}</strong>`;
+      } catch (err) {
+        authStatus.innerHTML = "اللاعب: <strong>زائر</strong>";
       }
     });
 
     document.getElementById("boostBtn").addEventListener("click", async () => {
       if (!Pi || typeof Pi.createPayment !== "function") {
         mult = mult === 2 ? 1 : 2;
-        syncStats();
+        syncProfile();
         return;
       }
       if (!currentUser) {
-        authStatus.innerHTML = "Sign in with <strong>Pi</strong> first for payments";
+        authStatus.innerHTML = "سجل الدخول بـ <strong>Pi</strong> أولاً لتفعيل الدفع";
         return;
       }
       try {
@@ -658,7 +616,7 @@
               body: JSON.stringify({ paymentId, txid })
             });
             mult = 2;
-            syncStats();
+            syncProfile();
           },
           onCancel: function() {},
           onError: function() {}
