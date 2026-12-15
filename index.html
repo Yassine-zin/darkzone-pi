@@ -3,376 +3,638 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DarkZone — Neural Grid & Reflex Challenge on Pi</title>
+  <meta name="theme-color" content="#090512" />
+  <title>DarkZone — Pi Mainnet Multi-Game Arcade</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
-      --bg: #080510;
-      --card: #130d22;
-      --card-2: #1b1330;
-      --accent: #7c3aed;
-      --accent-2: #a855f7;
+      --bg: #090512;
+      --panel: #140e24;
+      --panel-2: #1d1434;
+      --panel-3: #271b45;
+      --primary: #7c3aed;
+      --primary-2: #a855f7;
       --cyan: #22d3ee;
+      --amber: #f59e0b;
       --text: #f5f3ff;
-      --muted: #9d94bd;
+      --muted: #a9a1c7;
       --success: #22c55e;
       --danger: #ef4444;
-      --border: rgba(168, 85, 247, 0.25);
+      --border: rgba(168, 85, 247, 0.24);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1f113d 0%, var(--bg) 65%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #231347 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
       padding: 16px 14px 36px;
     }
-    .container {
-      max-width: 480px;
+
+    .app {
+      max-width: 500px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    .header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .brand h1 { font-size: 1.4rem; letter-spacing: 0.5px; }
-    .brand p { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
-    .badge {
-      background: rgba(124, 58, 237, 0.2);
-      border: 1px solid var(--accent-2);
-      color: #e9d5ff;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
+
     .card {
-      background: var(--card);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 16px;
     }
-    .user-bar {
+
+    .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .user-info { font-size: 0.85rem; color: var(--muted); }
-    .user-info strong { color: var(--success); }
-    .btn-sm {
-      border: none;
-      border-radius: 12px;
-      padding: 9px 14px;
-      font-size: 0.82rem;
+
+    .brand h1 { font-size: 1.45rem; letter-spacing: 0.4px; }
+    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    .pill {
+      background: rgba(124, 58, 237, 0.2);
+      border: 1px solid var(--primary-2);
+      color: #ede9fe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
       font-weight: 700;
-      cursor: pointer;
-      color: #fff;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      white-space: nowrap;
     }
-    .stats-row {
+
+    .auth-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .auth-text { font-size: 0.84rem; color: var(--muted); }
+    .auth-text strong { color: var(--success); }
+
+    .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
     }
-    .stat-box {
-      background: var(--card-2);
+
+    .stat {
+      background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 8px;
       text-align: center;
     }
-    .stat-box .val { font-size: 1.15rem; font-weight: 800; color: #e9d5ff; }
-    .stat-box .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-    .rank-bar {
+
+    .stat .num { font-size: 1.15rem; font-weight: 800; color: #f3e8ff; }
+    .stat .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .game-title {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(34, 211, 238, 0.08);
-      border: 1px solid rgba(34, 211, 238, 0.25);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 0.82rem;
-      margin-bottom: 14px;
+      margin-bottom: 6px;
     }
-    .rank-bar span strong { color: var(--cyan); }
-    .game-status {
+
+    .game-title h2 { font-size: 1.05rem; }
+    .tag {
+      font-size: 0.74rem;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .game-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .msg {
       text-align: center;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
+      color: #f3e8ff;
       min-height: 22px;
       margin-bottom: 12px;
-      color: #e9d5ff;
     }
-    .grid {
+
+    .grid-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      gap: 9px;
       margin-bottom: 14px;
     }
+
     .cell {
       aspect-ratio: 1 / 1;
-      background: var(--card-2);
+      background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 14px;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      transition: transform 0.1s ease, background 0.15s ease;
     }
+
     .cell:active { transform: scale(0.95); }
     .cell.lit {
-      background: linear-gradient(135deg, var(--cyan), var(--accent-2));
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.65);
+      background: linear-gradient(135deg, var(--cyan), var(--primary-2));
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.55);
       border-color: #fff;
     }
-    .cell.correct {
-      background: var(--success);
-      border-color: #bbf7d0;
+    .cell.target {
+      background: linear-gradient(135deg, var(--amber), #f97316);
+      color: #090512;
+      border-color: #fef08a;
     }
-    .cell.wrong {
-      background: var(--danger);
-      border-color: #fecaca;
+    .cell.ok { background: var(--success); border-color: #bbf7d0; color: #052e16; }
+    .cell.bad { background: var(--danger); border-color: #fecaca; color: #fff; }
+
+    .code-slots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
     }
+
+    .slot {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .color-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 6px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: #090512;
+    }
+
     .btn {
       width: 100%;
       border: none;
       border-radius: 14px;
-      padding: 13px 16px;
-      font-size: 0.95rem;
+      padding: 12px 16px;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       color: #fff;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
     }
+
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .utility-box {
+
+    .btn-sm {
+      border: none;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      white-space: nowrap;
+    }
+
+    .boost-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .utility-box h3 { font-size: 0.95rem; margin-bottom: 3px; }
-    .utility-box p { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
-    .footer-links {
+
+    .boost-bar h3 { font-size: 0.92rem; }
+    .boost-bar p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .footer {
       display: flex;
       justify-content: center;
       gap: 18px;
       font-size: 0.82rem;
     }
-    .footer-links a { color: var(--muted); text-decoration: none; }
+
+    .footer a { color: var(--muted); text-decoration: none; }
+    .footer a:hover { color: var(--text); }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <main class="container">
-    <header class="header">
+  <main class="app">
+    <header class="card header">
       <div class="brand">
         <h1>DarkZone</h1>
-        <p>Neural Pattern & Reflex Arena</p>
+        <p>3-in-1 Pi Mainnet Arcade</p>
       </div>
-      <span class="badge">Pi Mainnet</span>
+      <span class="pill" id="multPill">1x Score</span>
     </header>
 
     <section class="card">
-      <div class="user-bar">
-        <div class="user-info" id="authStatus">Pioneer: <strong>Guest</strong></div>
-        <button class="btn-sm" id="loginBtn" type="button">Sign In with Pi</button>
+      <div class="auth-row">
+        <div class="auth-text" id="authStatus">Pioneer: <strong>Guest Mode</strong></div>
+        <button class="btn-sm" id="loginBtn" type="button">Pi Sign-In</button>
       </div>
-    </section>
-
-    <section class="card">
-      <div class="stats-row">
-        <div class="stat-box">
-          <div class="val" id="scoreVal">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="num" id="scoreVal">0</div>
           <div class="lbl">Zone Score</div>
         </div>
-        <div class="stat-box">
-          <div class="val" id="levelVal">1</div>
-          <div class="lbl">Sector Level</div>
+        <div class="stat">
+          <div class="num" id="rankVal">Novice</div>
+          <div class="lbl">Rank</div>
         </div>
-        <div class="stat-box">
-          <div class="val" id="streakVal">0</div>
-          <div class="lbl">Win Streak</div>
+        <div class="stat">
+          <div class="num" id="winsVal">0</div>
+          <div class="lbl">Victories</div>
         </div>
       </div>
-
-      <div class="rank-bar">
-        <span>Rank: <strong id="rankText">Shadow Novice</strong></span>
-        <span id="boostBadge">1x Score</span>
-      </div>
-
-      <div class="game-status" id="gameMsg">Press Start to memorize the DarkZone pattern</div>
-
-      <div class="grid" id="grid"></div>
-
-      <button class="btn" id="startBtn" type="button">Start Sector Challenge</button>
     </section>
 
     <section class="card">
-      <div class="utility-box">
-        <div>
-          <h3>2x Zone Score Boost</h3>
-          <p>Activate double points per sector cleared using Pi utility.</p>
+      <div class="tabs">
+        <button class="tab-btn active" data-game="memory" type="button">1. Neural Grid</button>
+        <button class="tab-btn" data-game="reflex" type="button">2. Reflex Strike</button>
+        <button class="tab-btn" data-game="code" type="button">3. Code Breaker</button>
+      </div>
+
+      <!-- Game 1: Neural Grid -->
+      <div id="game-memory">
+        <div class="game-title">
+          <h2>Neural Grid</h2>
+          <span class="tag" id="memLvlTag">Level 1</span>
         </div>
-        <button class="btn-sm" id="boostBtn" type="button">Unlock (0.1 π)</button>
+        <p class="game-desc">Watch the illuminated nodes carefully, then tap them to clear the sector.</p>
+        <div class="msg" id="memMsg">Tap Start to begin a memory round</div>
+        <div class="grid-4" id="memGrid"></div>
+        <button class="btn" id="memStartBtn" type="button">Start Neural Round</button>
+      </div>
+
+      <!-- Game 2: Reflex Strike -->
+      <div id="game-reflex" class="hidden">
+        <div class="game-title">
+          <h2>Reflex Strike</h2>
+          <span class="tag" id="refTimerTag">15s</span>
+        </div>
+        <p class="game-desc">Hit as many glowing golden targets as possible before the 15-second timer runs out.</p>
+        <div class="msg" id="refMsg">Hits this round: 0</div>
+        <div class="grid-4" id="refGrid"></div>
+        <button class="btn" id="refStartBtn" type="button">Start 15s Strike</button>
+      </div>
+
+      <!-- Game 3: Code Breaker -->
+      <div id="game-code" class="hidden">
+        <div class="game-title">
+          <h2>Code Breaker</h2>
+          <span class="tag" id="codeTriesTag">Tries left: 5</span>
+        </div>
+        <p class="game-desc">Crack the 3-color secret sequence. Green = exact spot, Cyan = right color wrong spot.</p>
+        <div class="msg" id="codeMsg">Pick 3 colors to test the vault code</div>
+        <div class="code-slots">
+          <div class="slot" id="slot0">?</div>
+          <div class="slot" id="slot1">?</div>
+          <div class="slot" id="slot2">?</div>
+        </div>
+        <div class="palette">
+          <button class="color-btn" style="background:#22d3ee" data-col="C" type="button">CYN</button>
+          <button class="color-btn" style="background:#f59e0b" data-col="GLD" type="button">GLD</button>
+          <button class="color-btn" style="background:#a855f7" data-col="VLT" type="button">VLT</button>
+          <button class="color-btn" style="background:#22c55e" data-col="GRN" type="button">GRN</button>
+        </div>
+        <button class="btn" id="codeResetBtn" type="button">New Secret Code</button>
       </div>
     </section>
 
-    <nav class="footer-links">
+    <section class="card boost-bar">
+      <div>
+        <h3>2x Zone Score Boost</h3>
+        <p>Double all points earned across DarkZone games.</p>
+      </div>
+      <button class="btn-sm" id="boostBtn" type="button">Boost (0.1 π)</button>
+    </section>
+
+    <footer class="footer">
       <a href="/privacy.html">Privacy Policy</a>
       <a href="/terms.html">Terms of Service</a>
-    </nav>
+    </footer>
   </main>
 
   <script>
     const Pi = window.Pi;
     if (Pi && typeof Pi.init === "function") {
-      Pi.init({ version: "2.0", sandbox: false });
+      try { Pi.init({ version: "2.0", sandbox: false }); } catch (e) {}
     }
 
     let score = Number(localStorage.getItem("dz_score") || 0);
-    let level = Number(localStorage.getItem("dz_level") || 1);
-    let streak = Number(localStorage.getItem("dz_streak") || 0);
-    let multiplier = localStorage.getItem("dz_boost") === "2" ? 2 : 1;
+    let wins = Number(localStorage.getItem("dz_wins") || 0);
+    let mult = localStorage.getItem("dz_mult") === "2" ? 2 : 1;
     let currentUser = null;
 
-    let targetCells = [];
-    let selectedCells = [];
-    let canClick = false;
-
-    const gridEl = document.getElementById("grid");
     const scoreEl = document.getElementById("scoreVal");
-    const levelEl = document.getElementById("levelVal");
-    const streakEl = document.getElementById("streakVal");
-    const rankEl = document.getElementById("rankText");
-    const boostBadgeEl = document.getElementById("boostBadge");
-    const msgEl = document.getElementById("gameMsg");
-    const startBtn = document.getElementById("startBtn");
-    const authStatusEl = document.getElementById("authStatus");
+    const rankEl = document.getElementById("rankVal");
+    const winsEl = document.getElementById("winsVal");
+    const multPill = document.getElementById("multPill");
 
     function getRank(pts) {
-      if (pts >= 1000) return "DarkZone Overlord";
-      if (pts >= 500) return "Cyber Phantom";
-      if (pts >= 200) return "Zone Hunter";
-      return "Shadow Novice";
+      if (pts >= 1000) return "Overlord";
+      if (pts >= 400) return "Phantom";
+      if (pts >= 150) return "Hunter";
+      return "Novice";
     }
 
-    function updateUI() {
+    function syncStats() {
       scoreEl.textContent = score;
-      levelEl.textContent = level;
-      streakEl.textContent = streak;
       rankEl.textContent = getRank(score);
-      boostBadgeEl.textContent = multiplier === 2 ? "2x Boost Active" : "1x Score";
+      winsEl.textContent = wins;
+      multPill.textContent = mult === 2 ? "2x Score Active" : "1x Score";
       localStorage.setItem("dz_score", String(score));
-      localStorage.setItem("dz_level", String(level));
-      localStorage.setItem("dz_streak", String(streak));
+      localStorage.setItem("dz_wins", String(wins));
+      localStorage.setItem("dz_mult", String(mult));
     }
 
-    function buildGrid() {
-      gridEl.innerHTML = "";
-      for (let i = 0; i < 16; i++) {
-        const cell = document.createElement("button");
-        cell.type = "button";
-        cell.className = "cell";
-        cell.dataset.idx = String(i);
-        cell.addEventListener("click", () => handleCellClick(i, cell));
-        gridEl.appendChild(cell);
-      }
+    function addPoints(basePts, isWin = false) {
+      score += basePts * mult;
+      if (isWin) wins += 1;
+      syncStats();
     }
 
-    function startRound() {
-      canClick = false;
-      startBtn.disabled = true;
-      selectedCells = [];
-      targetCells = [];
-      const cells = document.querySelectorAll(".cell");
-      cells.forEach(c => c.className = "cell");
+    syncStats();
 
-      const count = Math.min(3 + Math.floor(level / 2), 9);
-      while (targetCells.length < count) {
-        const r = Math.floor(Math.random() * 16);
-        if (!targetCells.includes(r)) targetCells.push(r);
-      }
+    // Tabs switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.game;
+        ["memory", "reflex", "code"].forEach(id => {
+          document.getElementById("game-" + id).classList.toggle("hidden", id !== target);
+        });
+      });
+    });
 
-      msgEl.textContent = `Memorize ${count} illuminated nodes...`;
-      targetCells.forEach(idx => cells[idx].classList.add("lit"));
+    // Game 1: Neural Grid
+    let memLevel = 1, memTargets = [], memPicked = [], memCanPick = false;
+    const memGrid = document.getElementById("memGrid");
+    const memMsg = document.getElementById("memMsg");
+    const memLvlTag = document.getElementById("memLvlTag");
+    const memStartBtn = document.getElementById("memStartBtn");
 
-      const showTime = Math.max(900, 1800 - level * 80);
-      setTimeout(() => {
-        targetCells.forEach(idx => cells[idx].classList.remove("lit"));
-        msgEl.textContent = "Tap the nodes you saw!";
-        canClick = true;
-      }, showTime);
-    }
-
-    function handleCellClick(idx, cellEl) {
-      if (!canClick || selectedCells.includes(idx)) return;
-
-      if (targetCells.includes(idx)) {
-        selectedCells.push(idx);
-        cellEl.classList.add("correct");
-
-        if (selectedCells.length === targetCells.length) {
-          canClick = false;
-          const earned = level * 20 * multiplier;
-          score += earned;
-          level += 1;
-          streak += 1;
-          updateUI();
-          msgEl.textContent = `Sector Cleared! +${earned} pts`;
-          startBtn.textContent = `Start Sector ${level}`;
-          startBtn.disabled = false;
+    for (let i = 0; i < 16; i++) {
+      const c = document.createElement("button");
+      c.type = "button";
+      c.className = "cell";
+      c.addEventListener("click", () => {
+        if (!memCanPick || memPicked.includes(i)) return;
+        if (memTargets.includes(i)) {
+          memPicked.push(i);
+          c.classList.add("ok");
+          if (memPicked.length === memTargets.length) {
+            memCanPick = false;
+            const pts = memLevel * 20;
+            addPoints(pts, true);
+            memMsg.textContent = `Cleared! +${pts * mult} pts`;
+            memLevel += 1;
+            memLvlTag.textContent = "Level " + memLevel;
+            memStartBtn.disabled = false;
+            memStartBtn.textContent = "Next Neural Round";
+          }
+        } else {
+          memCanPick = false;
+          c.classList.add("bad");
+          memGrid.querySelectorAll(".cell").forEach((el, idx) => {
+            if (memTargets.includes(idx)) el.classList.add("lit");
+          });
+          memMsg.textContent = "Wrong node! Try again.";
+          memStartBtn.disabled = false;
+          memStartBtn.textContent = "Retry Neural Round";
         }
-      } else {
-        canClick = false;
-        cellEl.classList.add("wrong");
-        const cells = document.querySelectorAll(".cell");
-        targetCells.forEach(t => cells[t].classList.add("lit"));
-        streak = 0;
-        level = Math.max(1, level - 1);
-        updateUI();
-        msgEl.textContent = "Signal Lost! Try the sector again.";
-        startBtn.textContent = `Retry Sector ${level}`;
-        startBtn.disabled = false;
+      });
+      memGrid.appendChild(c);
+    }
+
+    memStartBtn.addEventListener("click", () => {
+      memCanPick = false;
+      memStartBtn.disabled = true;
+      memPicked = [];
+      memTargets = [];
+      const cells = memGrid.querySelectorAll(".cell");
+      cells.forEach(el => el.className = "cell");
+      const count = Math.min(3 + Math.floor(memLevel / 2), 8);
+      while (memTargets.length < count) {
+        const r = Math.floor(Math.random() * 16);
+        if (!memTargets.includes(r)) memTargets.push(r);
       }
+      memMsg.textContent = `Memorize ${count} nodes...`;
+      memTargets.forEach(idx => cells[idx].classList.add("lit"));
+      setTimeout(() => {
+        cells.forEach(el => el.classList.remove("lit"));
+        memMsg.textContent = "Tap the glowing nodes!";
+        memCanPick = true;
+      }, 1300);
+    });
+
+    // Game 2: Reflex Strike
+    let refActive = false, refHits = 0, refTime = 15, refTargetIdx = -1, refTimerId = null;
+    const refGrid = document.getElementById("refGrid");
+    const refMsg = document.getElementById("refMsg");
+    const refTimerTag = document.getElementById("refTimerTag");
+    const refStartBtn = document.getElementById("refStartBtn");
+
+    function moveReflexTarget() {
+      const cells = refGrid.querySelectorAll(".cell");
+      cells.forEach(el => { el.className = "cell"; el.textContent = ""; });
+      refTargetIdx = Math.floor(Math.random() * 16);
+      cells[refTargetIdx].classList.add("target");
+      cells[refTargetIdx].textContent = "⚡";
     }
 
-    buildGrid();
-    updateUI();
-    startBtn.addEventListener("click", startRound);
-
-    function onIncompletePaymentFound(payment) {
-      console.log("Incomplete payment:", payment);
+    for (let i = 0; i < 16; i++) {
+      const c = document.createElement("button");
+      c.type = "button";
+      c.className = "cell";
+      c.addEventListener("click", () => {
+        if (!refActive || i !== refTargetIdx) return;
+        refHits += 1;
+        addPoints(10, false);
+        refMsg.textContent = `Hits this round: ${refHits} (+${10 * mult} pts)`;
+        moveReflexTarget();
+      });
+      refGrid.appendChild(c);
     }
 
+    refStartBtn.addEventListener("click", () => {
+      clearInterval(refTimerId);
+      refActive = true;
+      refHits = 0;
+      refTime = 15;
+      refStartBtn.disabled = true;
+      refMsg.textContent = "Hits this round: 0";
+      refTimerTag.textContent = refTime + "s";
+      moveReflexTarget();
+
+      refTimerId = setInterval(() => {
+        refTime -= 1;
+        refTimerTag.textContent = refTime + "s";
+        if (refTime <= 0) {
+          clearInterval(refTimerId);
+          refActive = false;
+          refStartBtn.disabled = false;
+          refStartBtn.textContent = "Play Again (15s)";
+          refGrid.querySelectorAll(".cell").forEach(el => { el.className = "cell"; el.textContent = ""; });
+          if (refHits >= 5) {
+            wins += 1;
+            syncStats();
+          }
+          refMsg.textContent = `Time up! Total hits: ${refHits}`;
+        }
+      }, 1000);
+    });
+
+    // Game 3: Code Breaker
+    const COLORS = ["CYN", "GLD", "VLT", "GRN"];
+    let secret = [], guess = [], triesLeft = 5, codeDone = false;
+    const codeMsg = document.getElementById("codeMsg");
+    const codeTriesTag = document.getElementById("codeTriesTag");
+
+    function initCodeGame() {
+      secret = [0, 1, 2].map(() => COLORS[Math.floor(Math.random() * COLORS.length)]);
+      guess = [];
+      triesLeft = 5;
+      codeDone = false;
+      codeTriesTag.textContent = "Tries left: 5";
+      codeMsg.textContent = "Pick 3 colors to test the vault code";
+      [0, 1, 2].forEach(i => {
+        const s = document.getElementById("slot" + i);
+        s.textContent = "?";
+        s.style.borderColor = "var(--border)";
+      });
+    }
+
+    document.querySelectorAll(".color-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (codeDone || guess.length >= 3) return;
+        const col = btn.dataset.col;
+        guess.push(col);
+        document.getElementById("slot" + (guess.length - 1)).textContent = col;
+
+        if (guess.length === 3) {
+          let exact = 0;
+          for (let i = 0; i < 3; i++) {
+            const slotEl = document.getElementById("slot" + i);
+            if (guess[i] === secret[i]) {
+              exact += 1;
+              slotEl.style.borderColor = "#22c55e";
+            } else if (secret.includes(guess[i])) {
+              slotEl.style.borderColor = "#22d3ee";
+            } else {
+              slotEl.style.borderColor = "#ef4444";
+            }
+          }
+
+          if (exact === 3) {
+            codeDone = true;
+            addPoints(80, true);
+            codeMsg.textContent = `Vault Cracked! +${80 * mult} pts`;
+          } else {
+            triesLeft -= 1;
+            codeTriesTag.textContent = "Tries left: " + triesLeft;
+            if (triesLeft <= 0) {
+              codeDone = true;
+              codeMsg.textContent = `Out of tries! Code was: ${secret.join(" - ")}`;
+            } else {
+              codeMsg.textContent = `Exact matches: ${exact}/3 — Try again`;
+              setTimeout(() => {
+                guess = [];
+                [0, 1, 2].forEach(i => {
+                  document.getElementById("slot" + i).textContent = "?";
+                });
+              }, 700);
+            }
+          }
+        }
+      });
+    });
+
+    document.getElementById("codeResetBtn").addEventListener("click", initCodeGame);
+    initCodeGame();
+
+    // Pi Sign-In & Boost
+    const authStatus = document.getElementById("authStatus");
     document.getElementById("loginBtn").addEventListener("click", async () => {
       if (!Pi || typeof Pi.authenticate !== "function") {
-        authStatusEl.innerHTML = "Open inside <strong>Pi Browser</strong>";
+        authStatus.innerHTML = "Open in <strong>Pi Browser</strong> to sign in";
         return;
       }
       try {
-        const auth = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
+        const auth = await Pi.authenticate(["username", "payments"], () => {});
         currentUser = auth.user;
-        authStatusEl.innerHTML = `Connected: <strong>@${auth.user.username}</strong>`;
+        authStatus.innerHTML = `Pioneer: <strong>@${auth.user.username}</strong>`;
       } catch (e) {
-        authStatusEl.textContent = "Sign-in cancelled";
+        authStatus.innerHTML = "Pioneer: <strong>Guest Mode</strong>";
       }
     });
 
     document.getElementById("boostBtn").addEventListener("click", async () => {
       if (!Pi || typeof Pi.createPayment !== "function") {
-        msgEl.textContent = "Open in Pi Browser to use Pi payment utility";
+        mult = mult === 2 ? 1 : 2;
+        syncStats();
         return;
       }
       if (!currentUser) {
-        msgEl.textContent = "Please Sign In with Pi first";
+        authStatus.innerHTML = "Sign in with <strong>Pi</strong> first for payments";
         return;
       }
       try {
@@ -394,17 +656,13 @@
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ paymentId, txid })
             });
-            multiplier = 2;
-            localStorage.setItem("dz_boost", "2");
-            updateUI();
-            msgEl.textContent = "2x Zone Score Boost Unlocked!";
+            mult = 2;
+            syncStats();
           },
-          onCancel: function() { msgEl.textContent = "Payment cancelled"; },
-          onError: function() { msgEl.textContent = "Payment error"; }
+          onCancel: function() {},
+          onError: function() {}
         });
-      } catch (err) {
-        msgEl.textContent = "Unable to start Pi payment";
-      }
+      } catch (e) {}
     });
   </script>
 </body>
