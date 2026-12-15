@@ -3,74 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DarkZone — Pi Mainnet Web3 Hub</title>
+  <title>DarkZone — Neural Grid & Reflex Challenge on Pi</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
-      --bg: #0b0714;
-      --card: #161026;
+      --bg: #080510;
+      --card: #130d22;
+      --card-2: #1b1330;
       --accent: #7c3aed;
       --accent-2: #a855f7;
+      --cyan: #22d3ee;
       --text: #f5f3ff;
-      --muted: #a79ec7;
+      --muted: #9d94bd;
       --success: #22c55e;
+      --danger: #ef4444;
       --border: rgba(168, 85, 247, 0.25);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #221242 0%, var(--bg) 60%);
+      background: radial-gradient(circle at top, #1f113d 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 16px 40px;
+      padding: 16px 14px 36px;
     }
     .container {
-      max-width: 520px;
+      max-width: 480px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
     .header {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
+      border-radius: 18px;
+      padding: 16px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
     }
-    .brand h1 { font-size: 1.5rem; letter-spacing: 0.5px; }
-    .brand p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    .brand h1 { font-size: 1.4rem; letter-spacing: 0.5px; }
+    .brand p { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
     .badge {
       background: rgba(124, 58, 237, 0.2);
       border: 1px solid var(--accent-2);
       color: #e9d5ff;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      white-space: nowrap;
+      font-size: 0.75rem;
+      font-weight: 700;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
+      border-radius: 18px;
+      padding: 16px;
     }
-    .card h2 { font-size: 1.05rem; margin-bottom: 8px; }
-    .card p.desc { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 14px; }
-    .status-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 0.88rem;
-      color: var(--muted);
+    .user-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-info { font-size: 0.85rem; color: var(--muted); }
+    .user-info strong { color: var(--success); }
+    .btn-sm {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-bottom: 14px;
     }
-    .status-ok { color: var(--success); font-weight: 600; }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-box .val { font-size: 1.15rem; font-weight: 800; color: #e9d5ff; }
+    .stat-box .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .rank-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+    }
+    .rank-bar span strong { color: var(--cyan); }
+    .game-status {
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 22px;
+      margin-bottom: 12px;
+      color: #e9d5ff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .cell {
+      aspect-ratio: 1 / 1;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cell:active { transform: scale(0.95); }
+    .cell.lit {
+      background: linear-gradient(135deg, var(--cyan), var(--accent-2));
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.65);
+      border-color: #fff;
+    }
+    .cell.correct {
+      background: var(--success);
+      border-color: #bbf7d0;
+    }
+    .cell.wrong {
+      background: var(--danger);
+      border-color: #fecaca;
+    }
     .btn {
       width: 100%;
       border: none;
@@ -81,72 +151,78 @@
       cursor: pointer;
       color: #fff;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    .btn:active { transform: scale(0.99); }
-    .btn.secondary {
-      background: rgba(124, 58, 237, 0.18);
-      border: 1px solid var(--border);
-      margin-top: 10px;
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .utility-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .stat {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      text-align: center;
-    }
-    .stat .num { font-size: 1.4rem; font-weight: 800; color: #e9d5ff; }
-    .stat .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .utility-box h3 { font-size: 0.95rem; margin-bottom: 3px; }
+    .utility-box p { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
     .footer-links {
       display: flex;
       justify-content: center;
       gap: 18px;
-      font-size: 0.85rem;
-      padding-top: 4px;
+      font-size: 0.82rem;
     }
     .footer-links a { color: var(--muted); text-decoration: none; }
-    .footer-links a:hover { color: var(--text); }
   </style>
 </head>
 <body>
   <main class="container">
-    <section class="header">
+    <header class="header">
       <div class="brand">
         <h1>DarkZone</h1>
-        <p>Interactive Pi Mainnet Challenges</p>
+        <p>Neural Pattern & Reflex Arena</p>
       </div>
       <span class="badge">Pi Mainnet</span>
+    </header>
+
+    <section class="card">
+      <div class="user-bar">
+        <div class="user-info" id="authStatus">Pioneer: <strong>Guest</strong></div>
+        <button class="btn-sm" id="loginBtn" type="button">Sign In with Pi</button>
+      </div>
     </section>
 
     <section class="card">
-      <h2>Pioneer Sign-In</h2>
-      <p class="desc">Connect with your Pi account inside Pi Browser to track your zone score and daily challenges.</p>
-      <div class="status-box" id="authStatus">Status: <span id="statusText">Ready to connect</span></div>
-      <button class="btn" id="loginBtn" type="button">Sign In with Pi</button>
-    </section>
-
-    <section class="card">
-      <h2>Zone Challenge</h2>
-      <p class="desc">Complete quick interactive rounds to build your DarkZone score.</p>
-      <div class="stats">
-        <div class="stat">
-          <div class="num" id="scoreVal">0</div>
-          <div class="lbl">Zone Points</div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="val" id="scoreVal">0</div>
+          <div class="lbl">Zone Score</div>
         </div>
-        <div class="stat">
-          <div class="num" id="roundVal">0</div>
-          <div class="lbl">Completed Rounds</div>
+        <div class="stat-box">
+          <div class="val" id="levelVal">1</div>
+          <div class="lbl">Sector Level</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="streakVal">0</div>
+          <div class="lbl">Win Streak</div>
         </div>
       </div>
-      <button class="btn" id="playBtn" type="button">Complete Zone Round (+25 pts)</button>
-      <button class="btn secondary" id="resetBtn" type="button">Reset Score</button>
+
+      <div class="rank-bar">
+        <span>Rank: <strong id="rankText">Shadow Novice</strong></span>
+        <span id="boostBadge">1x Score</span>
+      </div>
+
+      <div class="game-status" id="gameMsg">Press Start to memorize the DarkZone pattern</div>
+
+      <div class="grid" id="grid"></div>
+
+      <button class="btn" id="startBtn" type="button">Start Sector Challenge</button>
+    </section>
+
+    <section class="card">
+      <div class="utility-box">
+        <div>
+          <h3>2x Zone Score Boost</h3>
+          <p>Activate double points per sector cleared using Pi utility.</p>
+        </div>
+        <button class="btn-sm" id="boostBtn" type="button">Unlock (0.1 π)</button>
+      </div>
     </section>
 
     <nav class="footer-links">
@@ -162,33 +238,115 @@
     }
 
     let score = Number(localStorage.getItem("dz_score") || 0);
-    let rounds = Number(localStorage.getItem("dz_rounds") || 0);
+    let level = Number(localStorage.getItem("dz_level") || 1);
+    let streak = Number(localStorage.getItem("dz_streak") || 0);
+    let multiplier = localStorage.getItem("dz_boost") === "2" ? 2 : 1;
+    let currentUser = null;
 
+    let targetCells = [];
+    let selectedCells = [];
+    let canClick = false;
+
+    const gridEl = document.getElementById("grid");
     const scoreEl = document.getElementById("scoreVal");
-    const roundsEl = document.getElementById("roundVal");
-    const statusEl = document.getElementById("statusText");
+    const levelEl = document.getElementById("levelVal");
+    const streakEl = document.getElementById("streakVal");
+    const rankEl = document.getElementById("rankText");
+    const boostBadgeEl = document.getElementById("boostBadge");
+    const msgEl = document.getElementById("gameMsg");
+    const startBtn = document.getElementById("startBtn");
+    const authStatusEl = document.getElementById("authStatus");
 
-    function renderStats() {
-      scoreEl.textContent = score;
-      roundsEl.textContent = rounds;
+    function getRank(pts) {
+      if (pts >= 1000) return "DarkZone Overlord";
+      if (pts >= 500) return "Cyber Phantom";
+      if (pts >= 200) return "Zone Hunter";
+      return "Shadow Novice";
     }
-    renderStats();
 
-    document.getElementById("playBtn").addEventListener("click", () => {
-      score += 25;
-      rounds += 1;
+    function updateUI() {
+      scoreEl.textContent = score;
+      levelEl.textContent = level;
+      streakEl.textContent = streak;
+      rankEl.textContent = getRank(score);
+      boostBadgeEl.textContent = multiplier === 2 ? "2x Boost Active" : "1x Score";
       localStorage.setItem("dz_score", String(score));
-      localStorage.setItem("dz_rounds", String(rounds));
-      renderStats();
-    });
+      localStorage.setItem("dz_level", String(level));
+      localStorage.setItem("dz_streak", String(streak));
+    }
 
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      score = 0;
-      rounds = 0;
-      localStorage.setItem("dz_score", "0");
-      localStorage.setItem("dz_rounds", "0");
-      renderStats();
-    });
+    function buildGrid() {
+      gridEl.innerHTML = "";
+      for (let i = 0; i < 16; i++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cell";
+        cell.dataset.idx = String(i);
+        cell.addEventListener("click", () => handleCellClick(i, cell));
+        gridEl.appendChild(cell);
+      }
+    }
+
+    function startRound() {
+      canClick = false;
+      startBtn.disabled = true;
+      selectedCells = [];
+      targetCells = [];
+      const cells = document.querySelectorAll(".cell");
+      cells.forEach(c => c.className = "cell");
+
+      const count = Math.min(3 + Math.floor(level / 2), 9);
+      while (targetCells.length < count) {
+        const r = Math.floor(Math.random() * 16);
+        if (!targetCells.includes(r)) targetCells.push(r);
+      }
+
+      msgEl.textContent = `Memorize ${count} illuminated nodes...`;
+      targetCells.forEach(idx => cells[idx].classList.add("lit"));
+
+      const showTime = Math.max(900, 1800 - level * 80);
+      setTimeout(() => {
+        targetCells.forEach(idx => cells[idx].classList.remove("lit"));
+        msgEl.textContent = "Tap the nodes you saw!";
+        canClick = true;
+      }, showTime);
+    }
+
+    function handleCellClick(idx, cellEl) {
+      if (!canClick || selectedCells.includes(idx)) return;
+
+      if (targetCells.includes(idx)) {
+        selectedCells.push(idx);
+        cellEl.classList.add("correct");
+
+        if (selectedCells.length === targetCells.length) {
+          canClick = false;
+          const earned = level * 20 * multiplier;
+          score += earned;
+          level += 1;
+          streak += 1;
+          updateUI();
+          msgEl.textContent = `Sector Cleared! +${earned} pts`;
+          startBtn.textContent = `Start Sector ${level}`;
+          startBtn.disabled = false;
+        }
+      } else {
+        canClick = false;
+        cellEl.classList.add("wrong");
+        const cells = document.querySelectorAll(".cell");
+        targetCells.forEach(t => cells[t].classList.add("lit"));
+        streak = 0;
+        level = Math.max(1, level - 1);
+        updateUI();
+        msgEl.textContent = "Signal Lost! Try the sector again.";
+        startBtn.textContent = `Retry Sector ${level}`;
+        startBtn.disabled = false;
+      }
+    }
+
+    buildGrid();
+    updateUI();
+    startBtn.addEventListener("click", startRound);
 
     function onIncompletePaymentFound(payment) {
       console.log("Incomplete payment:", payment);
@@ -196,16 +354,56 @@
 
     document.getElementById("loginBtn").addEventListener("click", async () => {
       if (!Pi || typeof Pi.authenticate !== "function") {
-        statusEl.textContent = "Open inside Pi Browser to authenticate";
+        authStatusEl.innerHTML = "Open inside <strong>Pi Browser</strong>";
         return;
       }
       try {
-        statusEl.textContent = "Authenticating...";
-        const scopes = ["username", "payments"];
-        const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
-        statusEl.innerHTML = `<span class="status-ok">Connected as @${auth.user.username}</span>`;
+        const auth = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
+        currentUser = auth.user;
+        authStatusEl.innerHTML = `Connected: <strong>@${auth.user.username}</strong>`;
+      } catch (e) {
+        authStatusEl.textContent = "Sign-in cancelled";
+      }
+    });
+
+    document.getElementById("boostBtn").addEventListener("click", async () => {
+      if (!Pi || typeof Pi.createPayment !== "function") {
+        msgEl.textContent = "Open in Pi Browser to use Pi payment utility";
+        return;
+      }
+      if (!currentUser) {
+        msgEl.textContent = "Please Sign In with Pi first";
+        return;
+      }
+      try {
+        Pi.createPayment({
+          amount: 0.1,
+          memo: "DarkZone 2x Score Boost",
+          metadata: { feature: "2x_boost" }
+        }, {
+          onReadyForServerApproval: function(paymentId) {
+            fetch("/api/approve", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ paymentId })
+            });
+          },
+          onReadyForServerCompletion: function(paymentId, txid) {
+            fetch("/api/complete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ paymentId, txid })
+            });
+            multiplier = 2;
+            localStorage.setItem("dz_boost", "2");
+            updateUI();
+            msgEl.textContent = "2x Zone Score Boost Unlocked!";
+          },
+          onCancel: function() { msgEl.textContent = "Payment cancelled"; },
+          onError: function() { msgEl.textContent = "Payment error"; }
+        });
       } catch (err) {
-        statusEl.textContent = "Sign-in cancelled or unavailable";
+        msgEl.textContent = "Unable to start Pi payment";
       }
     });
   </script>
