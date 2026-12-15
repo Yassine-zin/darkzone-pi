@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090512" />
-  <title>DarkZone — Galaxy Runner & Pi Arcade</title>
+  <meta name="theme-color" content="#080511" />
+  <title>DarkZone — 5-in-1 Pi Arcade</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
@@ -29,11 +29,11 @@
       background: radial-gradient(circle at 50% 0%, #24124a 0%, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
-      padding: 14px 12px 32px;
+      padding: 14px 12px 34px;
     }
 
     .app {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -94,40 +94,46 @@
       text-align: center;
     }
 
-    .stat .val { font-size: 1.1rem; font-weight: 800; color: var(--gold); }
+    .stat .val { font-size: 1.08rem; font-weight: 800; color: var(--gold); }
     .stat .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
-    .game-selector {
+    .top-nav {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 6px;
       margin-bottom: 10px;
+      scrollbar-width: thin;
     }
 
-    .game-chip {
+    .nav-btn {
       background: var(--panel-2);
       border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 0.8rem;
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .game-chip.active {
+    .nav-btn.active {
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      border-color: transparent;
       color: #fff;
+    }
+
+    .nav-btn.wheel-btn.active {
+      background: var(--gold);
+      color: #090512;
       border-color: transparent;
     }
 
-    /* Galaxy Runner Arena */
     .arena-wrap {
       position: relative;
       width: 100%;
-      height: 430px;
+      height: 410px;
       border-radius: 16px;
       overflow: hidden;
       background: linear-gradient(180deg, #1b0738 0%, #0d091d 75%, #161129 100%);
@@ -150,54 +156,55 @@
     }
 
     .hud-score { color: var(--gold); }
-    .hud-coins { color: #d8b4fe; }
+    .hud-coins { color: #e9d5ff; }
 
     .lane-line {
       position: absolute;
       top: 0;
-      bottom: 72px;
+      bottom: 70px;
       width: 1px;
       background: rgba(255, 255, 255, 0.08);
     }
 
-    #ground {
+    .ground {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 72px;
+      height: 70px;
       background: #1a152e;
       border-top: 2px solid var(--primary-2);
     }
 
-    #player {
+    .sprite {
       position: absolute;
-      bottom: 84px;
-      left: 50%;
       transform: translateX(-50%);
-      font-size: 42px;
       line-height: 1;
       z-index: 6;
       transition: left 0.12s ease, bottom 0.16s ease, transform 0.16s ease;
     }
 
-    #player.ducking {
+    .sprite.ducking {
       transform: translateX(-50%) scaleY(0.65);
     }
 
     .entity {
       position: absolute;
-      top: -50px;
-      font-size: 32px;
       line-height: 1;
       transform: translateX(-50%);
       z-index: 5;
     }
 
+    canvas.game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(8, 5, 17, 0.86);
+      background: rgba(8, 5, 17, 0.88);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -207,9 +214,9 @@
       z-index: 15;
     }
 
-    .overlay h2 { font-size: 1.5rem; margin-bottom: 8px; }
-    .overlay p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
-    .best-txt { color: var(--gold); font-weight: 700; font-size: 0.88rem; margin-top: 10px; }
+    .overlay h2 { font-size: 1.4rem; margin-bottom: 8px; }
+    .overlay p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+    .best-txt { color: var(--gold); font-weight: 700; font-size: 0.84rem; margin-top: 10px; }
 
     .btn {
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
@@ -217,10 +224,12 @@
       border: none;
       border-radius: 14px;
       padding: 12px 22px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
     }
+
+    .btn:disabled { background: #4b4463; cursor: not-allowed; }
 
     .btn-sm {
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
@@ -240,15 +249,22 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 16px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       margin-top: 8px;
     }
 
-    .pad-controls {
+    .pad-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pad-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-top: 10px;
     }
@@ -259,12 +275,95 @@
       color: #fff;
       border-radius: 12px;
       padding: 11px 6px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .pad-btn:active { background: var(--primary); }
+    .pad-btn.fire {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      border-color: transparent;
+    }
+
+    /* Spin Wheel */
+    .wheel-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 4px;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 10px 0;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 28px;
+      z-index: 10;
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 4px solid var(--primary-2);
+      position: relative;
+      overflow: hidden;
+      transition: transform 3.8s cubic-bezier(0.15, 0.9, 0.25, 1);
+      background: #1b1334;
+    }
+
+    .slice {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      display: flex;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    .wheel-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      z-index: 6;
+    }
+
+    .wheel-result {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--gold);
+      min-height: 24px;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .wheel-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+      text-align: center;
+    }
 
     .footer-links {
       display: flex;
@@ -282,7 +381,7 @@
     <header class="card top-bar">
       <div class="brand">
         <h1>DarkZone</h1>
-        <p>منصة الألعاب والتحديات على Pi Mainnet</p>
+        <p>5 ألعاب متكاملة على Pi Mainnet</p>
       </div>
       <span class="badge" id="boostBadge">1x نقاط</span>
     </header>
@@ -309,48 +408,171 @@
     </section>
 
     <section class="card">
-      <div class="game-selector">
-        <button class="game-chip active" type="button">🚀 Galaxy Runner</button>
-        <button class="game-chip" type="button" onclick="alert('أرسل الكود التالي باش نضيفو لعبة ثانية هنا!')">➕ لعبة قادمة</button>
+      <nav class="top-nav">
+        <button class="nav-btn active" id="nav-runner" type="button" onclick="openGame('runner')">🏃 Galaxy Runner</button>
+        <button class="nav-btn" id="nav-kart" type="button" onclick="openGame('kart')">🏎️ Kart Battle</button>
+        <button class="nav-btn" id="nav-snake" type="button" onclick="openGame('snake')">🐍 Snake Arena</button>
+        <button class="nav-btn" id="nav-moto" type="button" onclick="openGame('moto')">🏍️ Moto Stunt</button>
+        <button class="nav-btn wheel-btn" id="nav-wheel" type="button" onclick="openGame('wheel')">🎡 Spin Wheel</button>
+      </nav>
+
+      <!-- 1. Galaxy Runner -->
+      <div id="game-runner">
+        <div class="arena-wrap" id="runnerArena">
+          <div class="hud">
+            <div class="hud-score" id="runScore">Score: 0</div>
+            <div class="hud-coins" id="runCoins">🪙 0</div>
+          </div>
+          <div class="lane-line" style="left: 33.33%;"></div>
+          <div class="lane-line" style="left: 66.66%;"></div>
+          <div class="sprite" id="runnerPlayer" style="bottom:82px;left:50%;font-size:40px;">🚀</div>
+          <div class="ground"></div>
+
+          <div class="overlay" id="runnerStart">
+            <h2>🏃 Galaxy Runner</h2>
+            <p>اجمع العملات 🪙 وتفادى الحواجز<br>اسحب يمين/يسار/فوق/تحت أو استعمل الأزرار</p>
+            <button class="btn" id="runnerStartBtn" type="button">▶️ العب دابا</button>
+            <div class="best-txt" id="runnerBest">أفضل نتيجة: 0</div>
+          </div>
+
+          <div class="overlay hidden" id="runnerOver">
+            <h2>💥 سالات اللعبة!</h2>
+            <p id="runnerSummary"></p>
+            <button class="btn" id="runnerRetryBtn" type="button">🔁 العب عاود</button>
+            <button class="btn-ghost" id="runnerHomeBtn" type="button">🏠 شاشة البداية</button>
+          </div>
+        </div>
+
+        <div class="pad-4">
+          <button class="pad-btn" type="button" onclick="runnerMove('left')">⬅️ يسار</button>
+          <button class="pad-btn" type="button" onclick="runnerMove('right')">يمين ➡️</button>
+          <button class="pad-btn" type="button" onclick="runnerMove('up')">⬆️ قفز</button>
+          <button class="pad-btn" type="button" onclick="runnerMove('down')">⬇️ تحت</button>
+        </div>
       </div>
 
-      <div class="arena-wrap" id="arena">
-        <div class="hud">
-          <div class="hud-score" id="runScore">Score: 0</div>
-          <div class="hud-coins" id="runCoins">🪙 0</div>
-        </div>
-        <div class="lane-line" style="left: 33.33%;"></div>
-        <div class="lane-line" style="left: 66.66%;"></div>
-        <div id="player">🚀</div>
-        <div id="ground"></div>
+      <!-- 2. Cosmic Kart Battle -->
+      <div id="game-kart" class="hidden">
+        <div class="arena-wrap" id="kartArena">
+          <div class="hud">
+            <div class="hud-score" id="kartScore">Score: 0</div>
+            <div class="hud-coins" id="kartCoins">🪙 0</div>
+          </div>
+          <div class="lane-line" style="left: 33.33%;"></div>
+          <div class="lane-line" style="left: 66.66%;"></div>
+          <div class="sprite" id="kartPlayer" style="bottom:82px;left:50%;font-size:40px;">🏎️</div>
+          <div class="ground"></div>
 
-        <div class="overlay" id="startOverlay">
-          <h2>🚀 Galaxy Runner</h2>
-          <p>اجمع العملات 🪙 وتفادى الحواجز<br>اسحب يمين/يسار/فوق/تحت أو استعمل الأزرار</p>
-          <button class="btn" id="startBtn" type="button">▶️ ابدأ اللعب</button>
-          <div class="best-txt" id="bestTxt">أفضل نتيجة: 0</div>
+          <div class="overlay" id="kartStart">
+            <h2>🏎️ Cosmic Kart Battle</h2>
+            <p>سوق الكارت، تيري على الخصوم بـ 🔥<br>واجمع عملات Pi Coins</p>
+            <button class="btn" id="kartStartBtn" type="button">▶️ العب دابا</button>
+            <div class="best-txt" id="kartBest">أفضل نتيجة: 0</div>
+          </div>
+
+          <div class="overlay hidden" id="kartOver">
+            <h2>💥 سالات السباق!</h2>
+            <p id="kartSummary"></p>
+            <button class="btn" id="kartRetryBtn" type="button">🔁 العب عاود</button>
+            <button class="btn-ghost" id="kartHomeBtn" type="button">🏠 شاشة البداية</button>
+          </div>
         </div>
 
-        <div class="overlay hidden" id="overOverlay">
-          <h2>💥 انتهت الجولة!</h2>
-          <p id="summaryTxt"></p>
-          <button class="btn" id="retryBtn" type="button">🔁 العب مرة أخرى</button>
-          <button class="btn-ghost" id="homeBtn" type="button">🏠 شاشة البداية</button>
+        <div class="pad-3">
+          <button class="pad-btn" type="button" onclick="kartMove('left')">⬅️ يسار</button>
+          <button class="pad-btn fire" type="button" onclick="kartShoot()">🔥 تيري</button>
+          <button class="pad-btn" type="button" onclick="kartMove('right')">يمين ➡️</button>
         </div>
       </div>
 
-      <div class="pad-controls">
-        <button class="pad-btn" type="button" onclick="moveDir('left')">⬅️ يسار</button>
-        <button class="pad-btn" type="button" onclick="moveDir('right')">يمين ➡️</button>
-        <button class="pad-btn" type="button" onclick="moveDir('up')">⬆️ قفز</button>
-        <button class="pad-btn" type="button" onclick="moveDir('down')">⬇️ انخفاض</button>
+      <!-- 3. Snake Arena -->
+      <div id="game-snake" class="hidden">
+        <div class="arena-wrap" id="snakeArena">
+          <div class="hud">
+            <div class="hud-score" id="snakeScore">Score: 0</div>
+            <div class="hud-coins" id="snakeCoins">🪙 0</div>
+          </div>
+          <canvas class="game-canvas" id="snakeCanvas"></canvas>
+
+          <div class="overlay" id="snakeStart">
+            <h2>🐍 Snake Arena</h2>
+            <p>كبر الحنش ديالك وجمع التفاح 🍎<br>تفادى الحواف وذيل الحنش</p>
+            <button class="btn" id="snakeStartBtn" type="button">▶️ العب دابا</button>
+            <div class="best-txt" id="snakeBest">أفضل نتيجة: 0</div>
+          </div>
+
+          <div class="overlay hidden" id="snakeOver">
+            <h2>💥 سالات!</h2>
+            <p id="snakeSummary"></p>
+            <button class="btn" id="snakeRetryBtn" type="button">🔁 العب عاود</button>
+            <button class="btn-ghost" id="snakeHomeBtn" type="button">🏠 شاشة البداية</button>
+          </div>
+        </div>
+
+        <div class="pad-4">
+          <button class="pad-btn" type="button" onclick="setSnakeDir(-1,0)">⬅️</button>
+          <button class="pad-btn" type="button" onclick="setSnakeDir(0,-1)">⬆️</button>
+          <button class="pad-btn" type="button" onclick="setSnakeDir(0,1)">⬇️</button>
+          <button class="pad-btn" type="button" onclick="setSnakeDir(1,0)">➡️</button>
+        </div>
+      </div>
+
+      <!-- 4. Moto Stunt X3 -->
+      <div id="game-moto" class="hidden">
+        <div class="arena-wrap" id="motoArena">
+          <div class="hud">
+            <div class="hud-score" id="motoScore">Score: 0</div>
+            <div class="hud-coins" id="motoCoins">🪙 0</div>
+          </div>
+          <div class="sprite" id="motoPlayer" style="bottom:82px;left:20%;font-size:42px;">🏍️</div>
+          <div class="ground"></div>
+
+          <div class="overlay" id="motoStart">
+            <h2>🏍️ Moto Stunt X3</h2>
+            <p>نقز فوق الحواجز واجمع العملات 🪙<br>ورك على قفز أو اضغط على الشاشة</p>
+            <button class="btn" id="motoStartBtn" type="button">▶️ العب دابا</button>
+            <div class="best-txt" id="motoBest">أفضل نتيجة: 0</div>
+          </div>
+
+          <div class="overlay hidden" id="motoOver">
+            <h2>💥 طحتي!</h2>
+            <p id="motoSummary"></p>
+            <button class="btn" id="motoRetryBtn" type="button">🔁 العب عاود</button>
+            <button class="btn-ghost" id="motoHomeBtn" type="button">🏠 شاشة البداية</button>
+          </div>
+        </div>
+
+        <div class="pad-3" style="grid-template-columns:1fr;">
+          <button class="pad-btn" type="button" onclick="motoJump()">⬆️ قفز بهلواني (+20 نقطة على كل حاجز)</button>
+        </div>
+      </div>
+
+      <!-- 5. Spin Wheel -->
+      <div id="game-wheel" class="hidden">
+        <div class="wheel-box">
+          <h2 style="font-size:1.25rem">🎡 Spin Wheel</h2>
+          <p style="font-size:0.83rem;color:var(--muted);text-align:center;margin-top:4px">
+            دور العجلة وربح نقاط وعملات — دورة مجانية كل 24 ساعة!
+          </p>
+
+          <div class="wheel-wrap">
+            <div class="wheel-pointer">⬇️</div>
+            <div class="wheel" id="wheelEl"></div>
+            <div class="wheel-center">🎡</div>
+          </div>
+
+          <div class="wheel-result" id="wheelResult"></div>
+          <div class="wheel-sub" id="wheelTimer">عندك دورة مجانية دابا!</div>
+          <button class="btn" id="spinBtn" style="margin-top:12px" type="button">🎡 دور دابا - مجاني</button>
+          <div class="wheel-sub" id="wheelLast">🏆 آخر ربح: -</div>
+        </div>
       </div>
     </section>
 
     <section class="card top-bar">
       <div>
         <div style="font-weight:700;font-size:0.9rem">مضاعف النقاط 2x Boost</div>
-        <div style="font-size:0.76rem;color:var(--muted)">ضاعف نقاطك في Galaxy Runner</div>
+        <div style="font-size:0.76rem;color:var(--muted)">ضاعف نقاطك في جميع الألعاب</div>
       </div>
       <button class="btn-sm" id="boostBtn" type="button">تفعيل (0.1 π)</button>
     </section>
@@ -367,210 +589,565 @@
       try { Pi.init({ version: "2.0", sandbox: false }); } catch (e) {}
     }
 
+    const lanesX = [16.66, 50, 83.33];
     let totalScore = Number(localStorage.getItem("dz_total_score") || 0);
     let totalCoins = Number(localStorage.getItem("dz_total_coins") || 0);
-    let bestRun = Number(localStorage.getItem("dz_best_run") || 0);
+    let runnerBest = Number(localStorage.getItem("dz_runner_best") || 0);
+    let kartBest = Number(localStorage.getItem("dz_kart_best") || 0);
+    let snakeBest = Number(localStorage.getItem("dz_snake_best") || 0);
+    let motoBest = Number(localStorage.getItem("dz_moto_best") || 0);
     let mult = localStorage.getItem("dz_mult") === "2" ? 2 : 1;
     let currentUser = null;
-
-    const totalScoreEl = document.getElementById("totalScoreEl");
-    const totalCoinsEl = document.getElementById("totalCoinsEl");
-    const rankEl = document.getElementById("rankEl");
-    const bestTxt = document.getElementById("bestTxt");
-    const boostBadge = document.getElementById("boostBadge");
+    let currentGame = "runner";
 
     function getRank(pts) {
-      if (pts >= 2000) return "أسطورة الفضاء";
-      if (pts >= 800) return "قائد المجرة";
-      if (pts >= 250) return "مغامر";
+      if (pts >= 3500) return "أسطورة DarkZone";
+      if (pts >= 1500) return "بطل المجرة";
+      if (pts >= 400) return "مغامر";
       return "مبتدئ";
     }
 
-    function syncProfile() {
-      totalScoreEl.textContent = totalScore;
-      totalCoinsEl.textContent = totalCoins;
-      rankEl.textContent = getRank(totalScore);
-      bestTxt.textContent = "أفضل نتيجة: " + bestRun;
-      boostBadge.textContent = mult === 2 ? "2x نقاط مفعل" : "1x نقاط";
+    function syncStats() {
+      document.getElementById("totalScoreEl").textContent = totalScore;
+      document.getElementById("totalCoinsEl").textContent = totalCoins;
+      document.getElementById("rankEl").textContent = getRank(totalScore);
+      document.getElementById("boostBadge").textContent = mult === 2 ? "2x نقاط مفعل" : "1x نقاط";
+      document.getElementById("runnerBest").textContent = "أفضل نتيجة: " + runnerBest;
+      document.getElementById("kartBest").textContent = "أفضل نتيجة: " + kartBest;
+      document.getElementById("snakeBest").textContent = "أفضل نتيجة: " + snakeBest;
+      document.getElementById("motoBest").textContent = "أفضل نتيجة: " + motoBest;
       localStorage.setItem("dz_total_score", String(totalScore));
       localStorage.setItem("dz_total_coins", String(totalCoins));
-      localStorage.setItem("dz_best_run", String(bestRun));
+      localStorage.setItem("dz_runner_best", String(runnerBest));
+      localStorage.setItem("dz_kart_best", String(kartBest));
+      localStorage.setItem("dz_snake_best", String(snakeBest));
+      localStorage.setItem("dz_moto_best", String(motoBest));
       localStorage.setItem("dz_mult", String(mult));
     }
 
-    syncProfile();
-
-    // Galaxy Runner logic
-    const lanesX = [16.66, 50, 83.33];
-    let lane = 1, runScore = 0, runCoins = 0, speed = 4.5;
-    let playing = false, jumping = false, ducking = false;
-    let items = [], tickId = null, spawnId = null;
-
-    const arena = document.getElementById("arena");
-    const player = document.getElementById("player");
-    const runScoreEl = document.getElementById("runScore");
-    const runCoinsEl = document.getElementById("runCoins");
-    const startOverlay = document.getElementById("startOverlay");
-    const overOverlay = document.getElementById("overOverlay");
-    const summaryTxt = document.getElementById("summaryTxt");
-
-    function renderPlayerLane() {
-      player.style.left = lanesX[lane] + "%";
+    function award(pts, coins = 0) {
+      totalScore += Math.max(0, pts) * mult;
+      totalCoins += Math.max(0, coins);
+      syncStats();
     }
 
-    function clearEntities() {
-      items.forEach(item => item.el.remove());
-      items = [];
+    syncStats();
+
+    // ================= 1. GALAXY RUNNER =================
+    let rLane = 1, rScore = 0, rCoins = 0, rSpeed = 4.5, rPlaying = false, rJump = false, rDuck = false;
+    let rItems = [], rTick = null, rSpawn = null;
+    const rArena = document.getElementById("runnerArena");
+    const rPlayer = document.getElementById("runnerPlayer");
+
+    function stopRunner() {
+      rPlaying = false;
+      clearInterval(rTick); clearInterval(rSpawn);
+      rItems.forEach(x => x.el.remove()); rItems = [];
     }
 
     function startRunner() {
-      clearInterval(tickId);
-      clearInterval(spawnId);
-      clearEntities();
+      stopRunner();
+      rLane = 1; rScore = 0; rCoins = 0; rSpeed = 4.5; rPlaying = true; rJump = false; rDuck = false;
+      rPlayer.classList.remove("ducking");
+      rPlayer.style.bottom = "82px"; rPlayer.style.left = lanesX[rLane] + "%";
+      document.getElementById("runScore").textContent = "Score: 0";
+      document.getElementById("runCoins").textContent = "🪙 0";
+      document.getElementById("runnerStart").classList.add("hidden");
+      document.getElementById("runnerOver").classList.add("hidden");
 
-      lane = 1;
-      runScore = 0;
-      runCoins = 0;
-      speed = 4.5;
-      jumping = false;
-      ducking = false;
-      playing = true;
+      rTick = setInterval(() => {
+        if (!rPlaying) return;
+        rScore += 1 * mult;
+        if (rScore % 400 === 0) rSpeed = Math.min(rSpeed + 0.4, 11);
+        document.getElementById("runScore").textContent = "Score: " + rScore;
+        document.getElementById("runCoins").textContent = "🪙 " + rCoins;
 
-      player.classList.remove("ducking");
-      player.style.bottom = "84px";
-      renderPlayerLane();
+        const topHit = rArena.clientHeight - 130;
+        const botHit = rArena.clientHeight - 72;
 
-      runScoreEl.textContent = "Score: 0";
-      runCoinsEl.textContent = "🪙 0";
-      startOverlay.classList.add("hidden");
-      overOverlay.classList.add("hidden");
-
-      tickId = setInterval(gameTick, 25);
-      spawnId = setInterval(spawnEntity, 750);
-    }
-
-    function spawnEntity() {
-      if (!playing) return;
-      const isCoin = Math.random() > 0.45;
-      const l = Math.floor(Math.random() * 3);
-      const el = document.createElement("div");
-      el.className = "entity";
-      el.textContent = isCoin ? "🪙" : ["🚧", "☄️", "🛸", "🧱"][Math.floor(Math.random() * 4)];
-      el.style.left = lanesX[l] + "%";
-      el.style.top = "-45px";
-      arena.appendChild(el);
-      items.push({ el, lane: l, y: -45, isCoin });
-    }
-
-    function gameTick() {
-      if (!playing) return;
-      runScore += 1 * mult;
-      if (runScore % 400 === 0) speed = Math.min(speed + 0.4, 11);
-
-      runScoreEl.textContent = "Score: " + runScore;
-      runCoinsEl.textContent = "🪙 " + runCoins;
-
-      const hitTop = arena.clientHeight - 135;
-      const hitBottom = arena.clientHeight - 75;
-
-      for (let i = items.length - 1; i >= 0; i--) {
-        const it = items[i];
-        it.y += speed;
-        it.el.style.top = it.y + "px";
-
-        const sameLane = it.lane === lane;
-        const inHitZone = it.y >= hitTop && it.y <= hitBottom;
-
-        if (sameLane && inHitZone) {
-          if (it.isCoin) {
-            runCoins += 1;
-            runScore += 15 * mult;
-            it.el.remove();
-            items.splice(i, 1);
-            continue;
-          } else if (!jumping) {
-            finishRunner();
-            return;
+        for (let i = rItems.length - 1; i >= 0; i--) {
+          const it = rItems[i];
+          it.y += rSpeed;
+          it.el.style.top = it.y + "px";
+          if (it.lane === rLane && it.y >= topHit && it.y <= botHit) {
+            if (it.isCoin) {
+              rCoins += 1; rScore += 15 * mult;
+              it.el.remove(); rItems.splice(i, 1); continue;
+            } else if (!rJump) {
+              rPlaying = false; clearInterval(rTick); clearInterval(rSpawn);
+              if (rScore > runnerBest) runnerBest = rScore;
+              totalScore += rScore; totalCoins += rCoins; syncStats();
+              document.getElementById("runnerSummary").innerHTML =
+                `نقاط الجولة: <b>${rScore}</b><br>عملات: <b>${rCoins} 🪙</b><br>أفضل نتيجة: <b>${runnerBest}</b>`;
+              document.getElementById("runnerOver").classList.remove("hidden");
+              return;
+            }
           }
+          if (it.y > rArena.clientHeight + 30) { it.el.remove(); rItems.splice(i, 1); }
         }
+      }, 25);
 
-        if (it.y > arena.clientHeight + 30) {
-          it.el.remove();
-          items.splice(i, 1);
-        }
-      }
+      rSpawn = setInterval(() => {
+        if (!rPlaying) return;
+        const isCoin = Math.random() > 0.45;
+        const l = Math.floor(Math.random() * 3);
+        const el = document.createElement("div");
+        el.className = "entity"; el.style.fontSize = "30px";
+        el.textContent = isCoin ? "🪙" : ["🚧","🚆","🧱","🛸"][Math.floor(Math.random()*4)];
+        el.style.left = lanesX[l] + "%"; el.style.top = "-40px";
+        rArena.appendChild(el);
+        rItems.push({ el, lane: l, y: -40, isCoin });
+      }, 750);
     }
 
-    function finishRunner() {
-      playing = false;
-      clearInterval(tickId);
-      clearInterval(spawnId);
-
-      if (runScore > bestRun) bestRun = runScore;
-      totalScore += runScore;
-      totalCoins += runCoins;
-      syncProfile();
-
-      summaryTxt.innerHTML = `نقاط الجولة: <b>${runScore}</b><br>عملات جمعتها: <b>${runCoins} 🪙</b><br>أفضل نتيجة: <b>${bestRun}</b>`;
-      overOverlay.classList.remove("hidden");
-    }
-
-    window.moveDir = function(dir) {
-      if (!playing) return;
-      if (dir === "left" && lane > 0) lane -= 1;
-      if (dir === "right" && lane < 2) lane += 1;
-      if (dir === "up" && !jumping) {
-        jumping = true;
-        player.style.bottom = "175px";
-        setTimeout(() => {
-          player.style.bottom = "84px";
-          jumping = false;
-        }, 420);
+    window.runnerMove = function(dir) {
+      if (!rPlaying) return;
+      if (dir === "left" && rLane > 0) rLane--;
+      if (dir === "right" && rLane < 2) rLane++;
+      if (dir === "up" && !rJump) {
+        rJump = true; rPlayer.style.bottom = "170px";
+        setTimeout(() => { rPlayer.style.bottom = "82px"; rJump = false; }, 420);
       }
-      if (dir === "down" && !ducking && !jumping) {
-        ducking = true;
-        player.classList.add("ducking");
-        setTimeout(() => {
-          player.classList.remove("ducking");
-          ducking = false;
-        }, 320);
+      if (dir === "down" && !rDuck && !rJump) {
+        rDuck = true; rPlayer.classList.add("ducking");
+        setTimeout(() => { rPlayer.classList.remove("ducking"); rDuck = false; }, 320);
       }
-      renderPlayerLane();
+      rPlayer.style.left = lanesX[rLane] + "%";
     };
 
-    document.getElementById("startBtn").addEventListener("click", startRunner);
-    document.getElementById("retryBtn").addEventListener("click", startRunner);
-    document.getElementById("homeBtn").addEventListener("click", () => {
-      overOverlay.classList.add("hidden");
-      startOverlay.classList.remove("hidden");
+    document.getElementById("runnerStartBtn").addEventListener("click", startRunner);
+    document.getElementById("runnerRetryBtn").addEventListener("click", startRunner);
+    document.getElementById("runnerHomeBtn").addEventListener("click", () => {
+      stopRunner();
+      document.getElementById("runnerOver").classList.add("hidden");
+      document.getElementById("runnerStart").classList.remove("hidden");
     });
 
-    let touchX = 0, touchY = 0;
-    arena.addEventListener("touchstart", e => {
-      touchX = e.touches[0].clientX;
-      touchY = e.touches[0].clientY;
-    }, { passive: true });
+    // ================= 2. COSMIC KART BATTLE =================
+    let kLane = 1, kScore = 0, kCoins = 0, kSpeed = 5, kPlaying = false;
+    let kItems = [], kBullets = [], kTick = null, kSpawn = null;
+    const kArena = document.getElementById("kartArena");
+    const kPlayer = document.getElementById("kartPlayer");
 
-    arena.addEventListener("touchend", e => {
-      const dx = e.changedTouches[0].clientX - touchX;
-      const dy = e.changedTouches[0].clientY - touchY;
-      if (Math.abs(dx) > Math.abs(dy)) {
-        if (dx > 28) moveDir("right");
-        else if (dx < -28) moveDir("left");
-      } else {
-        if (dy < -28) moveDir("up");
-        else if (dy > 28) moveDir("down");
+    function stopKart() {
+      kPlaying = false;
+      clearInterval(kTick); clearInterval(kSpawn);
+      kItems.forEach(x => x.el.remove()); kBullets.forEach(b => b.el.remove());
+      kItems = []; kBullets = [];
+    }
+
+    function startKart() {
+      stopKart();
+      kLane = 1; kScore = 0; kCoins = 0; kSpeed = 5; kPlaying = true;
+      kPlayer.style.left = lanesX[kLane] + "%";
+      document.getElementById("kartScore").textContent = "Score: 0";
+      document.getElementById("kartCoins").textContent = "🪙 0";
+      document.getElementById("kartStart").classList.add("hidden");
+      document.getElementById("kartOver").classList.add("hidden");
+
+      kTick = setInterval(() => {
+        if (!kPlaying) return;
+        kScore += 1 * mult;
+        if (kScore % 500 === 0) kSpeed = Math.min(kSpeed + 0.5, 11);
+        document.getElementById("kartScore").textContent = "Score: " + kScore;
+        document.getElementById("kartCoins").textContent = "🪙 " + kCoins;
+
+        for (let bi = kBullets.length - 1; bi >= 0; bi--) {
+          const b = kBullets[bi];
+          b.y -= 11; b.el.style.top = b.y + "px";
+          let hit = false;
+          for (let ii = kItems.length - 1; ii >= 0; ii--) {
+            const it = kItems[ii];
+            if (!it.isCoin && it.lane === b.lane && Math.abs(it.y - b.y) < 42) {
+              kScore += 50 * mult; kCoins += 1;
+              it.el.remove(); kItems.splice(ii, 1); hit = true; break;
+            }
+          }
+          if (hit || b.y < -25) { b.el.remove(); kBullets.splice(bi, 1); }
+        }
+
+        const topHit = kArena.clientHeight - 130;
+        const botHit = kArena.clientHeight - 72;
+
+        for (let i = kItems.length - 1; i >= 0; i--) {
+          const it = kItems[i];
+          it.y += kSpeed; it.el.style.top = it.y + "px";
+          if (it.lane === kLane && it.y >= topHit && it.y <= botHit) {
+            if (it.isCoin) {
+              kCoins += 1; kScore += 15 * mult;
+              it.el.remove(); kItems.splice(i, 1); continue;
+            } else {
+              kPlaying = false; clearInterval(kTick); clearInterval(kSpawn);
+              if (kScore > kartBest) kartBest = kScore;
+              totalScore += kScore; totalCoins += kCoins; syncStats();
+              document.getElementById("kartSummary").innerHTML =
+                `نقاط السباق: <b>${kScore}</b><br>عملات: <b>${kCoins} 🪙</b><br>أفضل نتيجة: <b>${kartBest}</b>`;
+              document.getElementById("kartOver").classList.remove("hidden");
+              return;
+            }
+          }
+          if (it.y > kArena.clientHeight + 30) { it.el.remove(); kItems.splice(i, 1); }
+        }
+      }, 25);
+
+      kSpawn = setInterval(() => {
+        if (!kPlaying) return;
+        const isCoin = Math.random() <= 0.45;
+        const l = Math.floor(Math.random() * 3);
+        const el = document.createElement("div");
+        el.className = "entity"; el.style.fontSize = "30px";
+        el.textContent = isCoin ? "🪙" : ["🚗","🚙","🚓","🛸"][Math.floor(Math.random()*4)];
+        el.style.left = lanesX[l] + "%"; el.style.top = "-40px";
+        kArena.appendChild(el);
+        kItems.push({ el, lane: l, y: -40, isCoin });
+      }, 680);
+    }
+
+    window.kartMove = function(dir) {
+      if (!kPlaying) return;
+      if (dir === "left" && kLane > 0) kLane--;
+      if (dir === "right" && kLane < 2) kLane++;
+      kPlayer.style.left = lanesX[kLane] + "%";
+    };
+
+    window.kartShoot = function() {
+      if (!kPlaying) return;
+      const startY = kArena.clientHeight - 120;
+      const el = document.createElement("div");
+      el.className = "entity"; el.style.fontSize = "20px"; el.textContent = "🔥";
+      el.style.left = lanesX[kLane] + "%"; el.style.top = startY + "px";
+      kArena.appendChild(el);
+      kBullets.push({ el, lane: kLane, y: startY });
+    };
+
+    document.getElementById("kartStartBtn").addEventListener("click", startKart);
+    document.getElementById("kartRetryBtn").addEventListener("click", startKart);
+    document.getElementById("kartHomeBtn").addEventListener("click", () => {
+      stopKart();
+      document.getElementById("kartOver").classList.add("hidden");
+      document.getElementById("kartStart").classList.remove("hidden");
+    });
+
+    // ================= 3. SNAKE ARENA =================
+    const sCanvas = document.getElementById("snakeCanvas");
+    const sCtx = sCanvas.getContext("2d");
+    const sArena = document.getElementById("snakeArena");
+    const sBox = 20;
+    let snake = [], sDir = {x:1,y:0}, sFood = {x:5,y:5}, sScore = 0, sCoins = 0, sPlaying = false, sLoop = null;
+
+    function fitSnakeCanvas() {
+      sCanvas.width = sArena.clientWidth;
+      sCanvas.height = sArena.clientHeight;
+    }
+
+    function stopSnake() {
+      sPlaying = false;
+      clearInterval(sLoop);
+    }
+
+    function spawnApple() {
+      const cols = Math.max(4, Math.floor(sCanvas.width / sBox));
+      const rows = Math.max(6, Math.floor(sCanvas.height / sBox));
+      sFood = {
+        x: Math.floor(Math.random() * (cols - 2)) + 1,
+        y: Math.floor(Math.random() * (rows - 3)) + 2
+      };
+    }
+
+    function drawSnake() {
+      sCtx.fillStyle = "#0b0717";
+      sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
+      sCtx.font = "18px Arial";
+      sCtx.fillText("🍎", sFood.x * sBox, sFood.y * sBox + 17);
+      snake.forEach((seg, idx) => {
+        sCtx.fillStyle = idx === 0 ? "#c084fc" : "#7c3aed";
+        sCtx.fillRect(seg.x * sBox + 1, seg.y * sBox + 1, sBox - 2, sBox - 2);
+      });
+    }
+
+    window.setSnakeDir = function(x, y) {
+      if (sDir.x === -x && sDir.y === -y) return;
+      sDir = { x, y };
+    };
+
+    function startSnake() {
+      stopSnake();
+      fitSnakeCanvas();
+      snake = [{x:6,y:7},{x:5,y:7},{x:4,y:7}];
+      sDir = {x:1,y:0}; sScore = 0; sCoins = 0; sPlaying = true;
+      document.getElementById("snakeScore").textContent = "Score: 0";
+      document.getElementById("snakeCoins").textContent = "🪙 0";
+      document.getElementById("snakeStart").classList.add("hidden");
+      document.getElementById("snakeOver").classList.add("hidden");
+      spawnApple(); drawSnake();
+
+      sLoop = setInterval(() => {
+        if (!sPlaying) return;
+        const cols = Math.floor(sCanvas.width / sBox);
+        const rows = Math.floor(sCanvas.height / sBox);
+        const head = { x: snake[0].x + sDir.x, y: snake[0].y + sDir.y };
+
+        if (head.x < 0 || head.y < 1 || head.x >= cols || head.y >= rows ||
+            snake.some(seg => seg.x === head.x && seg.y === head.y)) {
+          sPlaying = false; clearInterval(sLoop);
+          if (sScore > snakeBest) snakeBest = sScore;
+          totalScore += sScore; totalCoins += sCoins; syncStats();
+          document.getElementById("snakeSummary").innerHTML =
+            `نقاط الجولة: <b>${sScore}</b><br>عملات: <b>${sCoins} 🪙</b><br>أفضل نتيجة: <b>${snakeBest}</b>`;
+          document.getElementById("snakeOver").classList.remove("hidden");
+          return;
+        }
+
+        snake.unshift(head);
+        if (head.x === sFood.x && head.y === sFood.y) {
+          sScore += 10 * mult; sCoins += 1;
+          spawnApple();
+        } else {
+          snake.pop();
+        }
+        document.getElementById("snakeScore").textContent = "Score: " + sScore;
+        document.getElementById("snakeCoins").textContent = "🪙 " + sCoins;
+        drawSnake();
+      }, 135);
+    }
+
+    document.getElementById("snakeStartBtn").addEventListener("click", startSnake);
+    document.getElementById("snakeRetryBtn").addEventListener("click", startSnake);
+    document.getElementById("snakeHomeBtn").addEventListener("click", () => {
+      stopSnake();
+      document.getElementById("snakeOver").classList.add("hidden");
+      document.getElementById("snakeStart").classList.remove("hidden");
+    });
+
+    // ================= 4. MOTO STUNT X3 =================
+    let mScore = 0, mCoins = 0, mSpeed = 5.5, mPlaying = false, mJump = false;
+    let mItems = [], mTick = null, mSpawn = null;
+    const mArena = document.getElementById("motoArena");
+    const mPlayer = document.getElementById("motoPlayer");
+
+    function stopMoto() {
+      mPlaying = false;
+      clearInterval(mTick); clearInterval(mSpawn);
+      mItems.forEach(x => x.el.remove()); mItems = [];
+    }
+
+    window.motoJump = function() {
+      if (!mPlaying || mJump) return;
+      mJump = true;
+      mPlayer.style.bottom = "195px";
+      mPlayer.style.transform = "translateX(-50%) rotate(-18deg)";
+      setTimeout(() => {
+        mPlayer.style.bottom = "82px";
+        mPlayer.style.transform = "translateX(-50%) rotate(0deg)";
+        mJump = false;
+      }, 480);
+    };
+
+    function startMoto() {
+      stopMoto();
+      mScore = 0; mCoins = 0; mSpeed = 5.5; mPlaying = true; mJump = false;
+      mPlayer.style.bottom = "82px"; mPlayer.style.transform = "translateX(-50%) rotate(0deg)";
+      document.getElementById("motoScore").textContent = "Score: 0";
+      document.getElementById("motoCoins").textContent = "🪙 0";
+      document.getElementById("motoStart").classList.add("hidden");
+      document.getElementById("motoOver").classList.add("hidden");
+
+      mTick = setInterval(() => {
+        if (!mPlaying) return;
+        mScore += 1 * mult;
+        if (mScore % 500 === 0) mSpeed = Math.min(mSpeed + 0.5, 11);
+        document.getElementById("motoScore").textContent = "Score: " + mScore;
+        document.getElementById("motoCoins").textContent = "🪙 " + mCoins;
+
+        const playerCenter = mArena.clientWidth * 0.2;
+        for (let i = mItems.length - 1; i >= 0; i--) {
+          const it = mItems[i];
+          it.x += mSpeed;
+          it.el.style.right = it.x + "px";
+          const itemCenter = mArena.clientWidth - it.x - 20;
+
+          if (Math.abs(itemCenter - playerCenter) < 36) {
+            if (it.isCoin) {
+              mCoins += 1; mScore += 10 * mult;
+              it.el.remove(); mItems.splice(i, 1); continue;
+            } else if (!mJump) {
+              mPlaying = false; clearInterval(mTick); clearInterval(mSpawn);
+              if (mScore > motoBest) motoBest = mScore;
+              totalScore += mScore; totalCoins += mCoins; syncStats();
+              document.getElementById("motoSummary").innerHTML =
+                `نقاط الجولة: <b>${mScore}</b><br>عملات: <b>${mCoins} 🪙</b><br>أفضل نتيجة: <b>${motoBest}</b>`;
+              document.getElementById("motoOver").classList.remove("hidden");
+              return;
+            } else {
+              mScore += 20 * mult;
+              it.el.remove(); mItems.splice(i, 1); continue;
+            }
+          }
+          if (it.x > mArena.clientWidth + 40) { it.el.remove(); mItems.splice(i, 1); }
+        }
+      }, 25);
+
+      mSpawn = setInterval(() => {
+        if (!mPlaying) return;
+        const isCoin = Math.random() > 0.5;
+        const el = document.createElement("div");
+        el.className = "entity"; el.style.fontSize = "32px";
+        el.textContent = isCoin ? "🪙" : ["🚧","🪨","📦"][Math.floor(Math.random()*3)];
+        el.style.right = "-40px";
+        el.style.bottom = isCoin ? "155px" : "70px";
+        mArena.appendChild(el);
+        mItems.push({ el, x: -40, isCoin });
+      }, 880);
+    }
+
+    mArena.addEventListener("touchstart", () => { if (mPlaying) motoJump(); }, { passive: true });
+    document.getElementById("motoStartBtn").addEventListener("click", startMoto);
+    document.getElementById("motoRetryBtn").addEventListener("click", startMoto);
+    document.getElementById("motoHomeBtn").addEventListener("click", () => {
+      stopMoto();
+      document.getElementById("motoOver").classList.add("hidden");
+      document.getElementById("motoStart").classList.remove("hidden");
+    });
+
+    // ================= 5. SPIN WHEEL =================
+    const prizes = [
+      { label: "10 🪙", value: 10, color: "#7c3aed" },
+      { label: "0", value: 0, color: "#271b45" },
+      { label: "50 🪙", value: 50, color: "#f59e0b" },
+      { label: "5 🪙", value: 5, color: "#0891b2" },
+      { label: "100 🪙", value: 100, color: "#ef4444" },
+      { label: "20 🪙", value: 20, color: "#10b981" },
+      { label: "0", value: 0, color: "#271b45" },
+      { label: "25 🪙", value: 25, color: "#2563eb" }
+    ];
+
+    const wheelEl = document.getElementById("wheelEl");
+    const spinBtn = document.getElementById("spinBtn");
+    const wheelResult = document.getElementById("wheelResult");
+    const wheelTimer = document.getElementById("wheelTimer");
+    const wheelLast = document.getElementById("wheelLast");
+    let wheelDeg = 0;
+    let lastSpin = localStorage.getItem("dz_last_spin");
+    let lastWin = localStorage.getItem("dz_last_win") || "-";
+
+    prizes.forEach((p, i) => {
+      const slice = document.createElement("div");
+      slice.className = "slice";
+      slice.style.background = p.color;
+      slice.style.clipPath = `polygon(50% 50%, ${50 + 50 * Math.cos((i * 45 - 90) * Math.PI / 180)}% ${50 + 50 * Math.sin((i * 45 - 90) * Math.PI / 180)}%, ${50 + 50 * Math.cos(((i + 1) * 45 - 90) * Math.PI / 180)}% ${50 + 50 * Math.sin(((i + 1) * 45 - 90) * Math.PI / 180)}%)`;
+      slice.innerHTML = `<span style="position:absolute;top:16px;transform:rotate(${i * 45 + 22}deg);color:${p.value === 50 ? "#090512" : "#fff"}">${p.label}</span>`;
+      wheelEl.appendChild(slice);
+    });
+
+    function refreshWheelStatus() {
+      wheelLast.textContent = "🏆 آخر ربح: " + lastWin;
+      if (!lastSpin) {
+        spinBtn.disabled = false;
+        spinBtn.textContent = "🎡 دور دابا - مجاني";
+        wheelTimer.textContent = "عندك دورة مجانية دابا!";
+        return;
       }
-    }, { passive: true });
+      const dayMs = 24 * 60 * 60 * 1000;
+      const diff = Date.now() - Number(lastSpin);
+      if (diff >= dayMs) {
+        spinBtn.disabled = false;
+        spinBtn.textContent = "🎡 دور دابا - مجاني";
+        wheelTimer.textContent = "عندك دورة مجانية دابا!";
+      } else {
+        const rem = dayMs - diff;
+        const h = Math.floor(rem / 3600000);
+        const m = Math.floor((rem % 3600000) / 60000);
+        spinBtn.disabled = true;
+        spinBtn.textContent = "⏳ تسنا للغد";
+        wheelTimer.textContent = `الدورة الجاية بعد: ${h}h ${m}m — أو العب الألعاب الأخرى لربح النقاط`;
+      }
+    }
+
+    spinBtn.addEventListener("click", () => {
+      if (spinBtn.disabled) return;
+      spinBtn.disabled = true;
+      wheelResult.textContent = "... كتدور ...";
+      const idx = Math.floor(Math.random() * prizes.length);
+      const prize = prizes[idx];
+      wheelDeg += 360 * 5 + (360 - idx * 45 - 22);
+      wheelEl.style.transform = `rotate(${wheelDeg}deg)`;
+
+      setTimeout(() => {
+        lastSpin = String(Date.now());
+        lastWin = prize.label;
+        localStorage.setItem("dz_last_spin", lastSpin);
+        localStorage.setItem("dz_last_win", lastWin);
+
+        if (prize.value === 0) {
+          wheelResult.textContent = "😅 هاد المرة 0 - جرب غدا!";
+        } else {
+          award(prize.value, prize.value);
+          wheelResult.textContent = `🎉 ربحتي +${prize.value * mult} نقطة و +${prize.value} 🪙!`;
+        }
+        refreshWheelStatus();
+      }, 3850);
+    });
+
+    refreshWheelStatus();
+
+    // ================= NAVIGATION & CONTROLS =================
+    function stopAllGames() {
+      stopRunner(); stopKart(); stopSnake(); stopMoto();
+    }
+
+    window.openGame = function(game) {
+      currentGame = game;
+      stopAllGames();
+      ["runner","kart","snake","moto","wheel"].forEach(g => {
+        document.getElementById("nav-" + g).classList.toggle("active", g === game);
+        document.getElementById("game-" + g).classList.toggle("hidden", g !== game);
+      });
+      if (game === "wheel") refreshWheelStatus();
+    };
+
+    function attachSwipe(el, handler) {
+      let sx = 0, sy = 0;
+      el.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      el.addEventListener("touchend", e => {
+        handler(e.changedTouches[0].clientX - sx, e.changedTouches[0].clientY - sy);
+      }, { passive: true });
+    }
+
+    attachSwipe(rArena, (dx, dy) => {
+      if (Math.abs(dx) > Math.abs(dy)) { if (dx > 28) runnerMove("right"); else if (dx < -28) runnerMove("left"); }
+      else { if (dy < -28) runnerMove("up"); else if (dy > 28) runnerMove("down"); }
+    });
+
+    attachSwipe(kArena, (dx) => {
+      if (dx > 28) kartMove("right"); else if (dx < -28) kartMove("left");
+    });
+
+    attachSwipe(sArena, (dx, dy) => {
+      if (Math.abs(dx) > Math.abs(dy)) { if (dx > 25) setSnakeDir(1, 0); else if (dx < -25) setSnakeDir(-1, 0); }
+      else { if (dy > 25) setSnakeDir(0, 1); else if (dy < -25) setSnakeDir(0, -1); }
+    });
 
     document.addEventListener("keydown", e => {
-      if (e.key === "ArrowLeft") moveDir("left");
-      if (e.key === "ArrowRight") moveDir("right");
-      if (e.key === "ArrowUp") moveDir("up");
-      if (e.key === "ArrowDown") moveDir("down");
+      if (currentGame === "runner") {
+        if (e.key === "ArrowLeft") runnerMove("left");
+        if (e.key === "ArrowRight") runnerMove("right");
+        if (e.key === "ArrowUp") runnerMove("up");
+        if (e.key === "ArrowDown") runnerMove("down");
+      } else if (currentGame === "kart") {
+        if (e.key === "ArrowLeft") kartMove("left");
+        if (e.key === "ArrowRight") kartMove("right");
+        if (e.key === " ") kartShoot();
+      } else if (currentGame === "snake") {
+        if (e.key === "ArrowLeft") setSnakeDir(-1, 0);
+        if (e.key === "ArrowRight") setSnakeDir(1, 0);
+        if (e.key === "ArrowUp") setSnakeDir(0, -1);
+        if (e.key === "ArrowDown") setSnakeDir(0, 1);
+      } else if (currentGame === "moto") {
+        if (e.key === "ArrowUp" || e.key === " ") motoJump();
+      }
     });
 
-    // Pi SDK login & boost
+    // ================= PI SDK LOGIN & BOOST =================
     const authStatus = document.getElementById("authStatus");
     document.getElementById("loginBtn").addEventListener("click", async () => {
       if (!Pi || typeof Pi.authenticate !== "function") {
@@ -581,7 +1158,7 @@
         const auth = await Pi.authenticate(["username", "payments"], () => {});
         currentUser = auth.user;
         authStatus.innerHTML = `اللاعب: <strong>@${auth.user.username}</strong>`;
-      } catch (err) {
+      } catch (e) {
         authStatus.innerHTML = "اللاعب: <strong>زائر</strong>";
       }
     });
@@ -589,7 +1166,7 @@
     document.getElementById("boostBtn").addEventListener("click", async () => {
       if (!Pi || typeof Pi.createPayment !== "function") {
         mult = mult === 2 ? 1 : 2;
-        syncProfile();
+        syncStats();
         return;
       }
       if (!currentUser) {
@@ -616,7 +1193,7 @@
               body: JSON.stringify({ paymentId, txid })
             });
             mult = 2;
-            syncProfile();
+            syncStats();
           },
           onCancel: function() {},
           onError: function() {}
