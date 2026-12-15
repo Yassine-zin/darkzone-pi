@@ -7,47 +7,48 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:#0a0a1a;color:#fff;font-family:Arial;overflow-x:hidden}
-.header{background:linear-gradient(135deg,#1a0033,#a259ff);padding:20px 15px;text-align:center;position:sticky;top:0;z-index:50}
+.header{background:linear-gradient(135deg,#1a0033,#a259ff);padding:18px 12px;text-align:center;position:sticky;top:0;z-index:100}
 .header h1{font-size:28px}
-.header p{color:#ffd700;font-size:13px;margin-top:4px}
-.stats{display:flex;gap:10px;justify-content:center;margin-top:12px}
-.stat{background:rgba(0,0,0,.35);padding:8px 14px;border-radius:20px;font-weight:bold;font-size:14px}
-.topNav{display:flex;gap:8px;overflow-x:auto;padding:12px;white-space:nowrap;scrollbar-width:none}
-.topNav::-webkit-scrollbar{display:none}
-.topNav a{flex-shrink:0;padding:11px 16px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:14px}
-.btn-purple{background:#a259ff;color:#fff}
-.btn-dark{background:#1a0033;border:2px solid #a259ff;color:#fff}
-.btn-gold{background:#ffd700;color:#000}
-.section{padding:0 12px 20px}
-.section h2{font-size:20px;margin:18px 0 10px}
+.header p{color:#ffd700;font-size:13px}
+.stats{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.stat{background:rgba(0,0,0,.35);padding:8px 12px;border-radius:20px;font-weight:bold;font-size:13px}
+.page{display:none;padding:12px;padding-bottom:40px}
+.page.active{display:block}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:#1a0033;border:1px solid #333;border-radius:18px;padding:15px;text-align:center}
+.card{background:#1a0033;border:1px solid #333;border-radius:18px;padding:14px;text-align:center}
 .card .emoji{font-size:38px}
-.card h3{font-size:15px;margin:8px 0 4px}
-.card p{font-size:12px;color:#bbb;line-height:1.5;min-height:36px}
-.card a,.card button{display:block;background:#a259ff;color:#fff;padding:10px;border-radius:12px;text-decoration:none;font-weight:bold;margin-top:8px;border:none;width:100%;cursor:pointer;font-size:14px}
-.card button:active,.card a:active{transform:scale(.96)}
-.gameBox{background:#16162e;border:2px solid #a259ff;border-radius:20px;padding:15px;margin-top:12px;display:none}
-.gameBox.active{display:block}
-.close{float:left;background:#333;color:#fff;border:none;padding:6px 12px;border-radius:20px;cursor:pointer}
-/* XO */
+.card h3{font-size:14px;margin:8px 0 4px}
+.card p{font-size:11px;color:#bbb;line-height:1.5;min-height:32px}
+.card button{display:block;background:#a259ff;color:#fff;padding:11px;border-radius:12px;font-weight:bold;margin-top:8px;border:none;width:100%;cursor:pointer;font-size:14px}
+.card button.gold{background:#ffd700;color:#000}
+h2{font-size:19px;margin:16px 0 10px}
+.back{background:#333;color:#fff;border:none;padding:10px 18px;border-radius:20px;cursor:pointer;margin-bottom:10px}
+.gameHead{text-align:center;margin-bottom:10px}
+.gameHead h2{font-size:24px}
+.gameHead p{color:#bbb;font-size:13px;line-height:1.6}
+.bigBtn{background:#a259ff;color:#fff;border:none;padding:14px 28px;border-radius:30px;font-size:17px;font-weight:bold;cursor:pointer;width:100%;max-width:300px}
+.bigBtn:active{transform:scale(.96)}
+.center{text-align:center}
+canvas{width:100%;background:#0a0a1a;border-radius:15px;border:1px solid #333;display:block}
+.gameArea{height:380px;background:linear-gradient(#1a0033,#0a0a1a);border-radius:15px;position:relative;overflow:hidden;border:1px solid #333}
+.player{position:absolute;font-size:48px;transition:left .12s, bottom .2s;z-index:5}
+.item{position:absolute;font-size:32px;z-index:4}
 .xoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:12px auto}
-.xoGrid button{background:#fff;color:#000;height:70px;font-size:32px;font-weight:bold;border-radius:12px;border:none;cursor:pointer}
-#xoStatus{text-align:center;font-weight:bold;color:#ffd700;min-height:24px}
-/* Building */
-#buildArea{height:260px;background:linear-gradient(#1a0033,#0a0a1a);border-radius:15px;position:relative;overflow:hidden;border:1px solid #333}
-.block{position:absolute;height:26px;background:linear-gradient(90deg,#a259ff,#ffd700);border-radius:6px;border:2px solid #fff}
-#buildScore{text-align:center;font-weight:bold;margin:8px 0}
-/* Memory */
+.xoGrid button{background:#fff;color:#000;height:70px;font-size:32px;font-weight:bold;border-radius:12px;border:none}
 .memGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:320px;margin:10px auto}
-.memGrid button{height:55px;font-size:24px;background:#333;color:#fff;border-radius:10px;border:none;cursor:pointer}
+.memGrid button{height:55px;font-size:24px;background:#333;color:#fff;border-radius:10px;border:none}
 .memGrid button.open{background:#a259ff}
-/* 【entity-Quiz¦canonical_name=Quiz】 */
-.quizOpt{display:block;width:100%;background:#333;color:#fff;border:none;padding:12px;border-radius:12px;margin:6px 0;text-align:right;cursor:pointer}
-.quizOpt.correct{background:#00c853}
-.quizOpt.wrong{background:#ff4757}
-#quizQ{font-weight:bold;line-height:1.6}
-.footer{text-align:center;padding:20px;color:#777;font-size:12px;padding-bottom:30px}
+.quizOpt{display:block;width:100%;background:#333;color:#fff;border:none;padding:12px;border-radius:12px;margin:6px 0;text-align:right}
+.quizOpt.correct{background:#00c853}.quizOpt.wrong{background:#ff4757}
+#wheelWrap{position:relative;width:290px;height:290px;margin:15px auto}
+#wheel{width:100%;height:100%;border-radius:50%;border:5px solid #a259ff;position:relative;overflow:hidden;transition:transform 4s cubic-bezier(0.15,0.9,0.25,1);background:#222}
+.slice{position:absolute;width:100%;height:100%;left:0;top:0}
+#pointer{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:32px;z-index:10}
+#centerW{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:65px;height:65px;background:#a259ff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;z-index:5;border:4px solid #fff}
+.ctrls{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.ctrls button{background:#333;color:#fff;border:none;padding:12px 16px;border-radius:12px;font-size:18px}
+#buildArea{height:260px}
+.block{position:absolute;height:26px;background:linear-gradient(90deg,#a259ff,#ffd700);border-radius:6px;border:2px solid #fff}
 </style>
 </head>
 <body>
@@ -58,150 +59,217 @@ body{background:#0a0a1a;color:#fff;font-family:Arial;overflow-x:hidden}
   <div class="stats">
     <div class="stat">🪙 <span id="totalCoins">0</span> Coins</div>
     <div class="stat">⭐ <span id="totalScore">0</span> Points</div>
-    <div class="stat">🔥 <span id="gamesPlayed">0</span> لعبة</div>
+    <div class="stat">🎮 <span id="gamesPlayed">0</span> لعبة</div>
   </div>
 </div>
 
-<!-- الأزرار العلوية - الألعاب الكبار -->
-<div class="topNav">
-  <a href="galaxy-runner.html" class="btn-purple">🏃 Galaxy Runner</a>
-  <a href="cosmic-kart.html" class="btn-dark">🏎️ Kart Battle</a>
-  <a href="snake-arena.html" class="btn-dark">🐍 Snake Arena</a>
-  <a href="moto-stunt.html" class="btn-dark">🏍️ Moto Stunt</a>
-  <a href="spin-wheel.html" class="btn-gold">🎡 Spin Wheel</a>
-</div>
-
-<div class="section">
-  <h2>🎮 الألعاب الكبيرة - العب دابا</h2>
+<!-- ===== HOME ===== -->
+<div id="home" class="page active">
+  <h2>🎮 الألعاب الكبيرة</h2>
   <div class="grid">
-    <div class="card"><div class="emoji">🏃</div><h3>Galaxy Runner</h3><p>جري و تفادى القطارات و جمع العملات</p><a href="galaxy-runner.html">العب ▶️</a></div>
-    <div class="card"><div class="emoji">🏎️</div><h3>Kart Battle</h3><p>سباق و تيري على الخصوم</p><a href="cosmic-kart.html">العب ▶️</a></div>
-    <div class="card"><div class="emoji">🐍</div><h3>Snake Arena</h3><p>كبر الحنش و كول بزاف</p><a href="snake-arena.html">العب ▶️</a></div>
-    <div class="card"><div class="emoji">🏍️</div><h3>Moto Stunt</h3><p>نقز و دير حركات بهلوانية</p><a href="moto-stunt.html">العب ▶️</a></div>
-    <div class="card"><div class="emoji">🎡</div><h3>Spin Wheel</h3><p>دورة مجانية كل نهار و ربح</p><a href="spin-wheel.html">العب ▶️</a></div>
-    <div class="card"><div class="emoji">🏆</div><h3>Complete Zone</h3><p>كمل المهام و ربح نقاط</p><button onclick="addPoints(25,'Complete Zone')">كمل المهمة +25</button></div>
+    <div class="card"><div class="emoji">🏃</div><h3>Galaxy Runner</h3><p>جري و تفادى القطارات</p><button onclick="show('g-runner')">العب ▶️</button></div>
+    <div class="card"><div class="emoji">🏎️</div><h3>Kart Battle</h3><p>سباق و تيري على الخصوم</p><button onclick="show('g-kart')">العب ▶️</button></div>
+    <div class="card"><div class="emoji">🐍</div><h3>Snake Arena</h3><p>كبر الحنش و كول بزاف</p><button onclick="show('g-snake')">العب ▶️</button></div>
+    <div class="card"><div class="emoji">🏍️</div><h3>Moto Stunt</h3><p>نقز و دير حركات</p><button onclick="show('g-moto')">العب ▶️</button></div>
+    <div class="card"><div class="emoji">🎡</div><h3>Spin Wheel</h3><p>دورة مجانية كل نهار</p><button class="gold" onclick="show('g-spin')">دور دابا 🎡</button></div>
+    <div class="card"><div class="emoji">🏆</div><h3>Complete Zone</h3><p>كمل المهمة و ربح</p><button onclick="addPoints(25,'Complete Zone')">+25 نقطة</button></div>
   </div>
 
-  <h2>✨ ألعاب سريعة داخل DarkZone</h2>
+  <h2>✨ ألعاب سريعة</h2>
   <div class="grid">
-    <div class="card"><div class="emoji">❌⭕</div><h3>X O - اكس او</h3><p>العب ضد الكمبيوتر، 3 فـ السطر كتربح</p><button onclick="openGame('xoGame')">العب دابا</button></div>
-    <div class="card"><div class="emoji">🏗️</div><h3>لعبة البناء</h3><p>بني البرج و ما تخليهش يطيح</p><button onclick="openGame('buildGame'); startBuild()">العب دابا</button></div>
-    <div class="card"><div class="emoji">🧠</div><h3>Memory Match</h3><p>لقا الجوج المتشابهين</p><button onclick="openGame('memGame'); startMem()">العب دابا</button></div>
-    <div class="card"><div class="emoji">🧩</div><h3>【entity-Quiz¦canonical_name=Quiz】 Pi</h3><p>جاوب و ربح 25 نقطة لكل سؤال</p><button onclick="openGame('quizGame'); nextQuiz()">العب دابا</button></div>
-    <div class="card"><div class="emoji">⚡</div><h3>Reaction Test</h3><p>شحال سريع نتا؟ ورك ملي يولي خضر</p><button onclick="openGame('reactGame')">العب دابا</button></div>
-    <div class="card"><div class="emoji">🪨✂️📄</div><h3>حجرة ورقة مقص</h3><p>لعبة الحظ السريعة</p><button onclick="openGame('rpsGame')">العب دابا</button></div>
+    <div class="card"><div class="emoji">❌⭕</div><h3>X O</h3><p>3 فـ السطر كتربح</p><button onclick="show('g-xo')">العب</button></div>
+    <div class="card"><div class="emoji">🏗️</div><h3>لعبة البناء</h3><p>بني برج عالي</p><button onclick="show('g-build');startBuild()">العب</button></div>
+    <div class="card"><div class="emoji">🧠</div><h3>Memory</h3><p>لقا الجوج المتشابهين</p><button onclick="show('g-mem');startMem()">العب</button></div>
+    <div class="card"><div class="emoji">🧩</div><h3>Quiz Pi</h3><p>جاوب و ربح 25 نقطة</p><button onclick="show('g-quiz');nextQuiz()">العب</button></div>
+    <div class="card"><div class="emoji">⚡</div><h3>Reaction</h3><p>شحال سريع نتا؟</p><button onclick="show('g-react')">العب</button></div>
+    <div class="card"><div class="emoji">🪨✂️📄</div><h3>حجرة ورقة مقص</h3><p>لعبة الحظ</p><button onclick="show('g-rps')">العب</button></div>
   </div>
-
-  <!-- XO -->
-  <div id="xoGame" class="gameBox">
-    <button class="close" onclick="closeGame('xoGame')">✕</button>
-    <h3 style="text-align:center">❌⭕ X O - اكس او</h3>
-    <div id="xoStatus">دورك: X</div>
-    <div class="xoGrid" id="xoBoard"></div>
-    <button onclick="resetXO()" style="background:#333">🔁 عاود</button>
-  </div>
-
-  <!-- BUILDING -->
-  <div id="buildGame" class="gameBox">
-    <button class="close" onclick="closeGame('buildGame')">✕</button>
-    <h3 style="text-align:center">🏗️ لعبة البناء - Tower Builder</h3>
-    <div id="buildScore">الطابق: 0 | Score: 0</div>
-    <div id="buildArea"></div>
-    <button onclick="dropBlock()" style="background:#ffd700;color:#000;margin-top:10px">🧱 حط الطوبة هنا!</button>
-    <p style="text-align:center;font-size:12px;color:#bbb;margin-top:8px">ورك على الزر ملي الطوبة توصل للوسط باش تبني برج عالي</p>
-  </div>
-
-  <!-- MEMORY -->
-  <div id="memGame" class="gameBox">
-    <button class="close" onclick="closeGame('memGame')">✕</button>
-    <h3 style="text-align:center">🧠 Memory Match</h3>
-    <div id="memStatus" style="text-align:center;color:#ffd700">لقا الجوج المتشابهين</div>
-    <div class="memGrid" id="memBoard"></div>
-  </div>
-
-  <!-- QUIZ -->
-  <div id="quizGame" class="gameBox">
-    <button class="close" onclick="closeGame('quizGame')">✕</button>
-    <h3 style="text-align:center">🧩 Quiz Pi</h3>
-    <div id="quizQ"></div>
-    <div id="quizOpts"></div>
-    <div id="quizRes" style="text-align:center;font-weight:bold;color:#ffd700;min-height:24px"></div>
-    <button onclick="nextQuiz()" style="background:#333">⏭️ سؤال آخر</button>
-  </div>
-
-  <!-- REACTION -->
-  <div id="reactGame" class="gameBox">
-    <button class="close" onclick="closeGame('reactGame')">✕</button>
-    <h3 style="text-align:center">⚡ Reaction Test</h3>
-    <div id="reactBox" onclick="reactClick()" style="height:150px;background:#ff4757;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;text-align:center;cursor:pointer;padding:15px">ورك على "ابدأ" و تسنا يولي خضر!</div>
-    <button onclick="startReact()" style="margin-top:10px">▶️ ابدأ</button>
-  </div>
-
-  <!-- RPS -->
-  <div id="rpsGame" class="gameBox">
-    <button class="close" onclick="closeGame('rpsGame')">✕</button>
-    <h3 style="text-align:center">🪨✂️📄 حجرة ورقة مقص</h3>
-    <div id="rpsRes" style="text-align:center;font-size:18px;margin:10px 0">ختار وحدة:</div>
-    <div style="display:flex;gap:8px;justify-content:center">
-      <button onclick="playRPS('🪨')" style="font-size:28px">🪨</button>
-      <button onclick="playRPS('📄')" style="font-size:28px">📄</button>
-      <button onclick="playRPS('✂️')" style="font-size:28px">✂️</button>
-    </div>
-  </div>
-
+  <p style="text-align:center;color:#777;font-size:12px;margin-top:20px">DarkZone © 2026 • Powered by Pi Network 💜</p>
 </div>
 
-<div class="footer">DarkZone © 2026 • GameSpace Galaxy • Powered by Pi Network 💜</div>
+<!-- ===== 1 RUNNER ===== -->
+<div id="g-runner" class="page">
+  <button class="back" onclick="show('home')">⬅ رجع</button>
+  <div class="gameHead"><h2>🏃 Galaxy Runner</h2><p>سحب يمين / يسار / فوق / تحت • جمع 🪙 = 10 نقاط</p><p id="runnerHUD" style="color:#ffd700;font-weight:bold">Score: 0 | 🪙 0</p></div>
+  <div class="gameArea" id="runnerArea"><div class="player" id="runnerP" style="bottom:80px;left:50%;transform:translateX(-50%)">🚀</div></div>
+  <div class="center" style="margin-top:10px"><button class="bigBtn" onclick="startRunner()">▶️ العب دابا</button></div>
+  <div class="ctrls"><button onclick="rMove('left')">⬅️</button><button onclick="rMove('up')">⬆️ نقز</button><button onclick="rMove('down')">⬇️</button><button onclick="rMove('right')">➡️</button></div>
+</div>
+
+<!-- ===== 2 KART ===== -->
+<div id="g-kart" class="page">
+  <button class="back" onclick="show('home')">⬅ رجع</button>
+  <div class="gameHead"><h2>🏎️ Cosmic Kart Battle</h2><p>بدل المسار و تيري 🔥 على الخصوم • كل خصم = 50 نقطة</p><p id="kartHUD" style="color:#ffd700;font-weight:bold">Score: 0 | 🪙 0</p></div>
+  <div class="gameArea" id="kartArea"><div class="player" id="kartP" style="bottom:80px;left:50%;transform:translateX(-50%)">🏎️</div></div>
+  <div class="center" style="margin-top:10px"><button class="bigBtn" onclick="startKart()">▶️ العب دابا</button></div>
+  <div class="ctrls"><button onclick="kMove('left')">⬅️</button><button onclick="kShoot()" style="background:#ff4757">🔥 تيري</button><button onclick="kMove('right')">➡️</button></div>
+</div>
+
+<!-- ===== 3 SNAKE ===== -->
+<div id="g-snake" class="page">
+  <button class="back" onclick="show('home')">⬅ رجع</button>
+  <div class="gameHead"><h2>🐍 Snake Arena</h2><p>كل 🍎 = 10 نقاط • تفادى الحيط و راسك</p><p id="snakeHUD" style="color:#ffd700;font-weight:bold">Score: 0 | 🪙 0</p></div>
+  <canvas id="snakeCanvas" width="350" height="380"></canvas>
+  <div class="center" style="margin-top:10px"><button class="bigBtn" onclick="startSnake()">▶️ العب دابا</button></div>
+  <div class="ctrls"><button onclick="sDir(0,-1)">⬆️</button></div>
+  <div class="ctrls"><button onclick="sDir(-1,0)">⬅️</button><button onclick="sDir(0,1)">⬇️</button><button onclick="sDir(1,0)">➡️</button></div>
+</div>
+
+<!-- ===== 4 MOTO ===== -->
+<div id="g-moto" class="page">
+  <button class="back" onclick="show('home')">⬅ رجع</button>
+  <div class="gameHead"><h2>🏍️ Moto Stunt X3</h2><p>ورك باش تنقز فوق الحواجز • كل نقزة = 20 نقطة</p><p id="motoHUD" style="color:#ffd700;font-weight:bold">Score: 0 | 🪙 0</p></div>
+  <div class="gameArea" id="motoArea" onclick="mJump()"><div class="player" id="motoP" style="bottom:60px;left:20%">🏍️</div></div>
+  <div class="center" style="margin-top:10px"><button class="bigBtn" onclick="startMoto()">▶️ العب دابا</button></div>
+  <div class="center" style="margin-top:10px"><button class="bigBtn" onclick="mJump()" style="background:#ffd700;color:#000">⬆️ نقز!</button></div>
+</div>
+
+<!-- ===== 5 SPIN ===== -->
+<div id="g-spin" class="page">
+  <button class="back" onclick="show('home')">⬅ رجع</button>
+  <div class="gameHead"><h2>🎡 Spin Wheel</h2><p>دورة مجانية كل نهار • ربح Pi Coins</p></div>
+  <div id="wheelWrap"><div id="pointer">⬇️</div><div id="wheel"></div><div id="centerW">🎡</div></div>
+  <div id="spinRes" class="center" style="font-weight:bold;color:#ffd700;min-height:26px"></div>
+  <div id="spinTimer" class="center" style="color:#bbb;font-size:13px"></div>
+  <div class="center"><button class="bigBtn" id="spinBtn" onclick="doSpin()">🎡 دور دابا - مجاني</button></div>
+  <div id="spinHist" class="center" style="margin-top:12px;background:#1a0033;padding:10px;border-radius:12px"></div>
+</div>
+
+<!-- ===== 6 XO ===== -->
+<div id="g-xo" class="page">
+  <button class="back" onclick="show('home')">⬅ رجع</button>
+  <div class="gameHead"><h2>❌⭕ X O</h2><p id="xoStatus" style="color:#ffd700">دورك: X</p></div>
+  <div class="xoGrid" id="xoBoard"></div>
+  <div class="center"><button class="bigBtn" onclick="resetXO()">🔁 عاود</button></div>
+</div>
+
+<!-- ===== 7 BUILD ===== -->
+<div id="g-build" class="page">
+  <button class="back" onclick="show('home')">⬅ رجع</button>
+  <div class="gameHead"><h2>🏗️ لعبة البناء</h2><p id="buildScore">الطابق: 0 | Score: 0</p><p>ورك ملي الطوبة توصل للوسط</p></div>
+  <div class="gameArea" id="buildArea"></div>
+  <div class="center" style="margin-top:10px"><button class="bigBtn" onclick="dropBlock()" style="background:#ffd700;color:#000">🧱 حط الطوبة هنا!</button></div>
+  <div class="center" style="margin-top:8px"><button class="bigBtn" onclick="startBuild()" style="background:#333">🔁 عاود</button></div>
+</div>
+
+<!-- ===== 8 MEMORY ===== -->
+<div id="g-mem" class="page">
+  <button class="back" onclick="show('home')">⬅ رجع</button>
+  <div class="gameHead"><h2>🧠 Memory Match</h2><p id="memStatus" style="color:#ffd700">لقا الجوج المتشابهين</p></div>
+  <div class="memGrid" id="memBoard"></div>
+  <div class="center"><button class="bigBtn" onclick="startMem()">🔁 عاود</button></div>
+</div>
+
+<!-- ===== 9 QUIZ ===== -->
+<div id="g-quiz" class="page">
+  <button class="back" onclick="show('home')">⬅ رجع</button>
+  <div class="gameHead"><h2>🧩 Quiz Pi</h2></div>
+  <div id="quizQ" style="font-weight:bold;line-height:1.6"></div><div id="quizOpts"></div>
+  <div id="quizRes" class="center" style="font-weight:bold;color:#ffd700;min-height:24px"></div>
+  <div class="center"><button class="bigBtn" onclick="nextQuiz()" style="background:#333">⏭️ سؤال آخر</button></div>
+</div>
+
+<!-- ===== 10 REACTION ===== -->
+<div id="g-react" class="page">
+  <button class="back" onclick="show('home')">⬅ رجع</button>
+  <div class="gameHead"><h2>⚡ Reaction Test</h2></div>
+  <div id="reactBox" onclick="reactClick()" style="height:180px;background:#ff4757;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;text-align:center;cursor:pointer;padding:15px">ورك على ابدأ و تسنا يولي خضر!</div>
+  <div class="center" style="margin-top:10px"><button class="bigBtn" onclick="startReact()">▶️ ابدأ</button></div>
+</div>
+
+<!-- ===== 11 RPS ===== -->
+<div id="g-rps" class="page">
+  <button class="back" onclick="show('home')">⬅ رجع</button>
+  <div class="gameHead"><h2>🪨✂️📄 حجرة ورقة مقص</h2></div>
+  <div id="rpsRes" class="center" style="font-size:18px;margin:12px 0">ختار وحدة:</div>
+  <div style="display:flex;gap:10px;justify-content:center"><button class="bigBtn" onclick="playRPS('🪨')" style="font-size:30px">🪨</button><button class="bigBtn" onclick="playRPS('📄')" style="font-size:30px">📄</button><button class="bigBtn" onclick="playRPS('✂️')" style="font-size:30px">✂️</button></div>
+</div>
 
 <script>
-// ===== النقاط العامة =====
-let coins = parseInt(localStorage.getItem('darkzone_coins')||'0');
-let score = parseInt(localStorage.getItem('darkzone_score')||'0');
-let played = parseInt(localStorage.getItem('darkzone_played')||'0');
-function save(){ localStorage.setItem('darkzone_coins',coins); localStorage.setItem('darkzone_score',score); localStorage.setItem('darkzone_played',played); updateHUD(); }
-function updateHUD(){ document.getElementById('totalCoins').innerText=coins; document.getElementById('totalScore').innerText=score; document.getElementById('gamesPlayed').innerText=played; }
-function addPoints(p,label){ coins+=Math.floor(p/2); score+=p; played++; save(); alert('🎉 ربحتي '+p+' نقطة من '+label+'!'); }
-function openGame(id){ document.querySelectorAll('.gameBox').forEach(g=>g.classList.remove('active')); document.getElementById(id).classList.add('active'); document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
-function closeGame(id){ document.getElementById(id).classList.remove('active'); }
+// ===== عام =====
+let coins=parseInt(localStorage.getItem('darkzone_coins')||'0');
+let score=parseInt(localStorage.getItem('darkzone_score')||'0');
+let played=parseInt(localStorage.getItem('darkzone_played')||'0');
+function save(){localStorage.setItem('darkzone_coins',coins);localStorage.setItem('darkzone_score',score);localStorage.setItem('darkzone_played',played);updateHUD();}
+function updateHUD(){document.getElementById('totalCoins').innerText=coins;document.getElementById('totalScore').innerText=score;document.getElementById('gamesPlayed').innerText=played;}
+function addPoints(p,label){coins+=Math.floor(p/2);score+=p;played++;save();}
+function addSilent(p){coins+=Math.floor(p/2);score+=p;save();}
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
 updateHUD();
 
+// ===== RUNNER =====
+let rLane=1,rScore=0,rCoins=0,rSpeed=5,rPlaying=false,rJump=false,rItems=[],rLoop,rSpawn;
+let rLanes=[16,50,83];
+function startRunner(){rLane=1;rScore=0;rCoins=0;rSpeed=5;rPlaying=true;rItems.forEach(i=>i.el.remove());rItems=[];document.getElementById('runnerP').style.left='50%';clearInterval(rLoop);clearInterval(rSpawn);rLoop=setInterval(rUpdate,30);rSpawn=setInterval(rSpawnFn,700);}
+function rSpawnFn(){if(!rPlaying)return;let isCoin=Math.random()>0.45;let l=Math.floor(Math.random()*3);let el=document.createElement('div');el.className='item';el.innerText=isCoin?'🪙':['🚧','🚆','🧱','🛸'][Math.floor(Math.random()*4)];el.style.left=rLanes[l]+'%';el.style.transform='translateX(-50%)';el.style.top='-40px';document.getElementById('runnerArea').appendChild(el);rItems.push({el,lane:l,y:-40,isCoin});}
+function rUpdate(){if(!rPlaying)return;rScore++;if(rScore%500===0)rSpeed+=0.5;document.getElementById('runnerHUD').innerText='Score: '+rScore+' | 🪙 '+rCoins;rItems.forEach((it,idx)=>{it.y+=rSpeed;it.el.style.top=it.y+'px';if(Math.abs(it.y-280)<45&&it.lane===rLane&&!rJump){if(it.isCoin){rCoins++;rScore+=10;it.el.remove();rItems.splice(idx,1);}else{rEnd();}}if(it.y>380){it.el.remove();rItems.splice(idx,1);}});}
+function rEnd(){rPlaying=false;clearInterval(rLoop);clearInterval(rSpawn);addSilent(rScore+rCoins*10);alert('💥 سالات! Score: '+rScore+' | Coins: '+rCoins+' 🪙');}
+function rMove(d){if(!rPlaying)return;if(d==='left'&&rLane>0)rLane--;if(d==='right'&&rLane<2)rLane++;if(d==='up'&&!rJump){rJump=true;let p=document.getElementById('runnerP');p.style.bottom='180px';setTimeout(()=>{p.style.bottom='80px';rJump=false;},450);}if(d==='down'){let p=document.getElementById('runnerP');p.style.bottom='40px';setTimeout(()=>p.style.bottom='80px',300);}document.getElementById('runnerP').style.left=rLanes[rLane]+'%';}
+
+// ===== KART =====
+let kLane=1,kScore=0,kCoins=0,kSpeed=6,kPlaying=false,kItems=[],kBullets=[],kLoop,kSpawn;
+let kLanes=[16,50,83];
+function startKart(){kLane=1;kScore=0;kCoins=0;kSpeed=6;kPlaying=true;kItems.forEach(i=>i.el.remove());kBullets.forEach(b=>b.el.remove());kItems=[];kBullets=[];document.getElementById('kartP').style.left='50%';clearInterval(kLoop);clearInterval(kSpawn);kLoop=setInterval(kUpdate,30);kSpawn=setInterval(kSpawnFn,650);}
+function kSpawnFn(){if(!kPlaying)return;let l=Math.floor(Math.random()*3);let el=document.createElement('div');el.className='item';let isEnemy=Math.random()>0.45;el.innerText=isEnemy?['🚗','🚙','🚓'][Math.floor(Math.random()*3)]:'🪙';el.style.left=kLanes[l]+'%';el.style.transform='translateX(-50%)';el.style.top='-40px';document.getElementById('kartArea').appendChild(el);kItems.push({el,lane:l,y:-40,isCoin:!isEnemy,isEnemy});}
+function kShoot(){if(!kPlaying)return;let el=document.createElement('div');el.className='item';el.innerText='🔥';el.style.left=kLanes[kLane]+'%';el.style.bottom='140px';document.getElementById('kartArea').appendChild(el);kBullets.push({el,y:240});}
+function kUpdate(){if(!kPlaying)return;kScore++;if(kScore%600===0)kSpeed+=0.5;document.getElementById('kartHUD').innerText='Score: '+kScore+' | 🪙 '+kCoins;kBullets.forEach((b,bi)=>{b.y-=12;b.el.style.bottom=(380-b.y)+'px';kItems.forEach((it,ii)=>{if(it.isEnemy&&Math.abs(it.y-b.y)<50&&it.lane===kLane){kScore+=50;kCoins++;it.el.remove();b.el.remove();kItems.splice(ii,1);kBullets.splice(bi,1);}});if(b.y<0){b.el.remove();kBullets.splice(bi,1);}});kItems.forEach((it,idx)=>{it.y+=kSpeed;it.el.style.top=it.y+'px';if(Math.abs(it.y-280)<50&&it.lane===kLane){if(it.isCoin){kCoins++;kScore+=10;it.el.remove();kItems.splice(idx,1);}else{kEnd();}}if(it.y>380){it.el.remove();kItems.splice(idx,1);}});}
+function kEnd(){kPlaying=false;clearInterval(kLoop);clearInterval(kSpawn);addSilent(kScore+kCoins*10);alert('💥 سالات السباق! Score: '+kScore);}
+function kMove(d){if(!kPlaying)return;if(d==='left'&&kLane>0)kLane--;if(d==='right'&&kLane<2)kLane++;document.getElementById('kartP').style.left=kLanes[kLane]+'%';}
+
+// ===== SNAKE =====
+let sCanvas=document.getElementById('snakeCanvas'),sCtx=sCanvas.getContext('2d');
+let sSnake,sDir,sFood,sScore,sCoins,sPlaying,sLoop;
+function startSnake(){sSnake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];sDir={x:1,y:0};sScore=0;sCoins=0;sPlaying=true;sSpawn();clearInterval(sLoop);sLoop=setInterval(sUpdate,130);}
+function sSpawn(){sFood={x:Math.floor(Math.random()*15)+1,y:Math.floor(Math.random()*15)+1};}
+function sDir(x,y){if(sDir.x===-x&&sDir.y===-y)return;sDir={x,y};}
+function sUpdate(){if(!sPlaying)return;let head={x:sSnake[0].x+sDir.x,y:sSnake[0].y+sDir.y};if(head.x<0||head.y<0||head.x>=17||head.y>=19||sSnake.some(s=>s.x===head.x&&s.y===head.y)){sPlaying=false;clearInterval(sLoop);addSilent(sScore);alert('💥 سالات! Score: '+sScore);return;}sSnake.unshift(head);if(head.x===sFood.x&&head.y===sFood.y){sScore+=10;sCoins++;sSpawn();}else sSnake.pop();document.getElementById('snakeHUD').innerText='Score: '+sScore+' | 🪙 '+sCoins;sCtx.fillStyle='#0a0a1a';sCtx.fillRect(0,0,350,380);sCtx.font='20px Arial';sCtx.fillText('🍎',sFood.x*20,sFood.y*20+18);sSnake.forEach((s,i)=>{sCtx.fillStyle=i===0?'#a259ff':'#7b2ff7';sCtx.fillRect(s.x*20+1,s.y*20+1,18,18);});}
+
+// ===== MOTO =====
+let mScore=0,mCoins=0,mPlaying=false,mJumping=false,mSpeed=6,mItems=[],mLoop,mSpawn;
+function startMoto(){mScore=0;mCoins=0;mSpeed=6;mPlaying=true;mItems.forEach(i=>i.el.remove());mItems=[];clearInterval(mLoop);clearInterval(mSpawn);mLoop=setInterval(mUpdate,30);mSpawn=setInterval(mSpawnFn,900);}
+function mSpawnFn(){if(!mPlaying)return;let isCoin=Math.random()>0.5;let el=document.createElement('div');el.className='item';el.innerText=isCoin?'🪙':['🚧','🪨','📦'][Math.floor(Math.random()*3)];el.style.right='-40px';el.style.bottom=isCoin?'170px':'60px';document.getElementById('motoArea').appendChild(el);mItems.push({el,x:-40,isCoin});}
+function mJump(){if(!mPlaying||mJumping)return;mJumping=true;let p=document.getElementById('motoP');p.style.bottom='180px';setTimeout(()=>{p.style.bottom='60px';mJumping=false;mScore+=5;},500);}
+function mUpdate(){if(!mPlaying)return;mScore++;if(mScore%500===0)mSpeed+=0.5;document.getElementById('motoHUD').innerText='Score: '+mScore+' | 🪙 '+mCoins;mItems.forEach((it,idx)=>{it.x+=mSpeed;it.el.style.right=it.x+'px';let itemX=window.innerWidth-it.x-40;let playerX=window.innerWidth*0.2;if(Math.abs(itemX-playerX)<45){if(it.isCoin){mCoins++;mScore+=10;it.el.remove();mItems.splice(idx,1);}else if(!mJumping){mEnd();}else{mScore+=20;it.el.remove();mItems.splice(idx,1);}}if(it.x>window.innerWidth){it.el.remove();mItems.splice(idx,1);}});}
+function mEnd(){mPlaying=false;clearInterval(mLoop);clearInterval(mSpawn);addSilent(mScore);alert('💥 طحتي! Score: '+mScore+' | Coins: '+mCoins);}
+
+// ===== SPIN =====
+let prizes=[{label:'10 🪙',value:10,color:'#a259ff'},{label:'0',value:0,color:'#222'},{label:'50 🪙',value:50,color:'#ffd700'},{label:'5 🪙',value:5,color:'#333'},{label:'100 🪙',value:100,color:'#ff4757'},{label:'20 🪙',value:20,color:'#00c853'},{label:'0',value:0,color:'#222'},{label:'25 🪙',value:25,color:'#2196f3'}];
+let wheel=document.getElementById('wheel');
+prizes.forEach((p,i)=>{let s=document.createElement('div');s.className='slice';s.style.clipPath=`polygon(50% 50%, ${50+50*Math.cos((i*45-90)*Math.PI/180)}% ${50+50*Math.sin((i*45-90)*Math.PI/180)}%, ${50+50*Math.cos(((i+1)*45-90)*Math.PI/180)}% ${50+50*Math.sin(((i+1)*45-90)*Math.PI/180)}%)`;s.style.background=p.color;s.innerHTML=`<span style="position:absolute;top:20px;left:50%;transform:translateX(-50%) rotate(${i*45+22}deg);color:${p.color==='#ffd700'?'black':'white'};font-weight:bold">${p.label}</span>`;wheel.appendChild(s);});
+function updateSpin(){let last=localStorage.getItem('darkzone_last_spin');let btn=document.getElementById('spinBtn');let timer=document.getElementById('spinTimer');document.getElementById('spinHist').innerText='🏆 آخر ربح: '+(localStorage.getItem('darkzone_last_win')||'-')+' | مجموع: '+coins+' 🪙';if(!last){btn.disabled=false;timer.innerText='عندك دورة مجانية دابا!';return;}let diff=Date.now()-parseInt(last);let day=24*60*60*1000;if(diff>=day){btn.disabled=false;timer.innerText='عندك دورة مجانية دابا!';}else{btn.disabled=true;let left=day-diff;let h=Math.floor(left/3600000),m=Math.floor((left%3600000)/60000);timer.innerText=`الدورة الجاية بعد: ${h}h ${m}m`;btn.innerText='⏳ تسنا للغد';}}
+function doSpin(){if(document.getElementById('spinBtn').disabled)return;document.getElementById('spinBtn').disabled=true;document.getElementById('spinRes').innerText='... كتدور ...';let idx=Math.floor(Math.random()*prizes.length);let deg=360*5+(360-idx*45-22);wheel.style.transform=`rotate(${deg}deg)`;setTimeout(()=>{let win=prizes[idx];coins+=win.value;score+=win.value;localStorage.setItem('darkzone_last_spin',Date.now().toString());localStorage.setItem('darkzone_last_win',win.label);save();document.getElementById('spinRes').innerText=win.value===0?'😅 هاد المرة 0 - جرب غدا!':'🎉 ربحتي '+win.value+' 🪙!';updateSpin();setTimeout(()=>{wheel.style.transition='none';wheel.style.transform=`rotate(${deg%360}deg)`;setTimeout(()=>wheel.style.transition='transform 4s cubic-bezier(0.15,0.9,0.25,1)',50);},500);},4100);}
+updateSpin();
+
 // ===== XO =====
-let xoBoard, xoOver;
-function resetXO(){ xoBoard=Array(9).fill(''); xoOver=false; renderXO(); document.getElementById('xoStatus').innerText='دورك: X'; }
-function renderXO(){ let b=document.getElementById('xoBoard'); b.innerHTML=''; xoBoard.forEach((v,i)=>{ let btn=document.createElement('button'); btn.innerText=v; btn.onclick=()=>playXO(i); b.appendChild(btn); }); }
-function playXO(i){ if(xoBoard[i]||xoOver) return; xoBoard[i]='X'; if(checkXO('X')){ document.getElementById('xoStatus').innerText='🎉 ربحتي! +30 نقطة'; addPoints(30,'X O'); xoOver=true; renderXO(); return; } if(xoBoard.every(c=>c)){ document.getElementById('xoStatus').innerText='🤝 تعادل!'; xoOver=true; renderXO(); return; } let empty=xoBoard.map((v,idx)=>v?null:idx).filter(v=>v!==null); let r=empty[Math.floor(Math.random()*empty.length)]; xoBoard[r]='O'; if(checkXO('O')){ document.getElementById('xoStatus').innerText='💥 خسرتي، الكمبيوتر ربح'; xoOver=true; } else document.getElementById('xoStatus').innerText='دورك: X'; renderXO(); }
-function checkXO(p){ let w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; return w.some(a=>a.every(i=>xoBoard[i]===p)); }
+let xoBoard,xoOver;
+function resetXO(){xoBoard=Array(9).fill('');xoOver=false;renderXO();document.getElementById('xoStatus').innerText='دورك: X';}
+function renderXO(){let b=document.getElementById('xoBoard');b.innerHTML='';xoBoard.forEach((v,i)=>{let btn=document.createElement('button');btn.innerText=v;btn.onclick=()=>playXO(i);b.appendChild(btn);});}
+function playXO(i){if(xoBoard[i]||xoOver)return;xoBoard[i]='X';if(checkXO('X')){document.getElementById('xoStatus').innerText='🎉 ربحتي! +30';addPoints(30,'X O');xoOver=true;renderXO();return;}if(xoBoard.every(c=>c)){document.getElementById('xoStatus').innerText='🤝 تعادل!';xoOver=true;renderXO();return;}let empty=xoBoard.map((v,idx)=>v?null:idx).filter(v=>v!==null);let r=empty[Math.floor(Math.random()*empty.length)];xoBoard[r]='O';if(checkXO('O')){document.getElementById('xoStatus').innerText='💥 خسرتي';xoOver=true;}else document.getElementById('xoStatus').innerText='دورك: X';renderXO();}
+function checkXO(p){let w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];return w.some(a=>a.every(i=>xoBoard[i]===p));}
 resetXO();
 
-// ===== BUILDING =====
-let buildLevel=0, buildX=0, buildDir=1, buildTimer, buildBlocks=[];
-function startBuild(){ buildLevel=0; buildBlocks=[]; document.getElementById('buildArea').innerHTML=''; clearInterval(buildTimer); spawnBlock(); }
-function spawnBlock(){ let area=document.getElementById('buildArea'); let el=document.createElement('div'); el.className='block'; let w=110 - buildLevel*4; if(w<50) w=50; el.style.width=w+'px'; el.style.bottom=(10+buildLevel*28)+'px'; el.style.left='0px'; area.appendChild(el); buildX=0; buildDir=1; clearInterval(buildTimer); buildTimer=setInterval(()=>{ buildX+=buildDir*4; if(buildX>area.clientWidth-w) buildDir=-1; if(buildX<0) buildDir=1; el.style.left=buildX+'px'; },20); buildBlocks.push(el); }
-function dropBlock(){ if(buildBlocks.length===0) return; clearInterval(buildTimer); let area=document.getElementById('buildArea'); let center=area.clientWidth/2; let last=buildBlocks[buildBlocks.length-1]; let left=parseInt(last.style.left); let w=parseInt(last.style.width); let blockCenter=left+w/2; let diff=Math.abs(blockCenter-center); if(diff>70){ document.getElementById('buildScore').innerText='💥 طاح البرج! وصلتي للطابق '+buildLevel; addPoints(buildLevel*10,'لعبة البناء'); buildBlocks=[]; setTimeout(startBuild,1200); return; } buildLevel++; score+=10; coins+=5; save(); document.getElementById('buildScore').innerText='الطابق: '+buildLevel+' | Score: '+score+' | حاول توصل لـ 10 طوابق!'; if(buildLevel>=10){ alert('🏆 واو! بنيتي 10 طوابق! +100 نقطة'); addPoints(100,'البناء'); startBuild(); return; } spawnBlock(); }
+// ===== BUILD =====
+let bLevel=0,bX=0,bDir=1,bTimer,bBlocks=[];
+function startBuild(){bLevel=0;bBlocks=[];document.getElementById('buildArea').innerHTML='';clearInterval(bTimer);spawnBlock();}
+function spawnBlock(){let area=document.getElementById('buildArea');let el=document.createElement('div');el.className='block';let w=110-bLevel*4;if(w<50)w=50;el.style.width=w+'px';el.style.bottom=(10+bLevel*28)+'px';el.style.left='0px';area.appendChild(el);bX=0;bDir=1;clearInterval(bTimer);bTimer=setInterval(()=>{bX+=bDir*4;if(bX>area.clientWidth-w)bDir=-1;if(bX<0)bDir=1;el.style.left=bX+'px';},20);bBlocks.push(el);}
+function dropBlock(){if(bBlocks.length===0)return;clearInterval(bTimer);let area=document.getElementById('buildArea');let center=area.clientWidth/2;let last=bBlocks[bBlocks.length-1];let left=parseInt(last.style.left);let w=parseInt(last.style.width);let diff=Math.abs((left+w/2)-center);if(diff>70){document.getElementById('buildScore').innerText='💥 طاح البرج! وصلتي '+bLevel;addPoints(bLevel*10,'البناء');bBlocks=[];setTimeout(startBuild,1000);return;}bLevel++;addSilent(10);document.getElementById('buildScore').innerText='الطابق: '+bLevel+' | Score: '+score;if(bLevel>=10){alert('🏆 بنيتي 10 طوابق! +100');addPoints(100,'البناء');startBuild();return;}spawnBlock();}
 
 // ===== MEMORY =====
-let memCards=[], memFirst=null, memLock=false, memMatched=0;
-function startMem(){ let emojis=['🚀','🚀','🪙','🪙','🌌','🌌','🏎️','🏎️','🐍','🐍','🏍️','🏍️','🎡','🎡','💜','💜']; emojis.sort(()=>Math.random()-0.5); memCards=emojis; memFirst=null; memMatched=0; let b=document.getElementById('memBoard'); b.innerHTML=''; memCards.forEach((e,i)=>{ let btn=document.createElement('button'); btn.innerText='❓'; btn.onclick=()=>flipMem(i,btn); b.appendChild(btn); }); document.getElementById('memStatus').innerText='لقا الجوج المتشابهين'; }
-function flipMem(i,btn){ if(memLock||btn.classList.contains('open')) return; btn.innerText=memCards[i]; btn.classList.add('open'); if(!memFirst){ memFirst={i,btn}; } else { if(memCards[memFirst.i]===memCards[i]){ memMatched+=2; document.getElementById('memStatus').innerText='✅ صحيح! +10 نقاط'; addPoints(10,'Memory'); memFirst=null; if(memMatched===16){ document.getElementById('memStatus').innerText='🏆 ساليتي كولشي! +100 نقطة'; addPoints(100,'Memory'); } } else { memLock=true; setTimeout(()=>{ btn.innerText='❓'; btn.classList.remove('open'); memFirst.btn.innerText='❓'; memFirst.btn.classList.remove('open'); memFirst=null; memLock=false; },600); } } }
+let memCards=[],memFirst=null,memLock=false,memMatched=0;
+function startMem(){let e=['🚀','🚀','🪙','🪙','🌌','🌌','🏎️','🏎️','🐍','🐍','🏍️','🏍️','🎡','🎡','💜','💜'];e.sort(()=>Math.random()-0.5);memCards=e;memFirst=null;memMatched=0;let b=document.getElementById('memBoard');b.innerHTML='';memCards.forEach((em,i)=>{let btn=document.createElement('button');btn.innerText='❓';btn.onclick=()=>flipMem(i,btn);b.appendChild(btn);});document.getElementById('memStatus').innerText='لقا الجوج المتشابهين';}
+function flipMem(i,btn){if(memLock||btn.classList.contains('open'))return;btn.innerText=memCards[i];btn.classList.add('open');if(!memFirst){memFirst={i,btn};}else{if(memCards[memFirst.i]===memCards[i]){memMatched+=2;addSilent(10);document.getElementById('memStatus').innerText='✅ صحيح! +10';memFirst=null;if(memMatched===16){document.getElementById('memStatus').innerText='🏆 ساليتي! +100';addPoints(100,'Memory');}}else{memLock=true;setTimeout(()=>{btn.innerText='❓';btn.classList.remove('open');memFirst.btn.innerText='❓';memFirst.btn.classList.remove('open');memFirst=null;memLock=false;},600);}}}
 
 // ===== QUIZ =====
-let quizzes=[
-  {q:'شنو هو Pi Network؟', opts:['عملة رقمية كتعدن بالتيليفون','لعبة سباق','موقع أفلام','تطبيق أغاني'], ans:0},
-  {q:'شحال كيساوي 1 Pi فـ GameSpace؟', opts:['1000 نقطة','100 نقطة','10 نقاط','0'], ans:0},
-  {q:'شنو هي أسرع لعبة فـ DarkZone؟', opts:['Galaxy Runner','Memory','Quiz','X O'], ans:0},
-  {q:'شنو كتربح ملي كتدور Spin Wheel؟', opts:['Pi Coins','أفلام','سيارة حقيقية','لا شيء'], ans:0},
-  {q:'شنو لون DarkZone؟', opts:['بنفسجي','أحمر','أخضر','أصفر'], ans:0},
-];
-let qi=0;
-function nextQuiz(){ qi=Math.floor(Math.random()*quizzes.length); let q=quizzes[qi]; document.getElementById('quizQ').innerText='❓ '+q.q; let o=document.getElementById('quizOpts'); o.innerHTML=''; document.getElementById('quizRes').innerText=''; q.opts.forEach((opt,i)=>{ let b=document.createElement('button'); b.className='quizOpt'; b.innerText=opt; b.onclick=()=>{ if(i===q.ans){ b.classList.add('correct'); document.getElementById('quizRes').innerText='✅ صحيح! +25 نقطة'; addPoints(25,'Quiz'); } else { b.classList.add('wrong'); document.getElementById('quizRes').innerText='❌ غلط! الجواب هو: '+q.opts[q.ans]; } }; o.appendChild(b); }); }
+let quizzes=[{q:'شنو هو Pi Network؟',opts:['عملة رقمية كتعدن بالتيليفون','لعبة سباق','موقع أفلام','تطبيق أغاني'],ans:0},{q:'شنو كتربح ملي كتدور Spin Wheel؟',opts:['Pi Coins','سيارة','لا شيء','أفلام'],ans:0},{q:'شنو لون DarkZone؟',opts:['بنفسجي','أحمر','أخضر','أصفر'],ans:0},{q:'شحال كيساوي 1 Pi فـ GameSpace؟',opts:['1000 نقطة','100 نقطة','10 نقاط','0'],ans:0}];
+function nextQuiz(){let q=quizzes[Math.floor(Math.random()*quizzes.length)];document.getElementById('quizQ').innerText='❓ '+q.q;let o=document.getElementById('quizOpts');o.innerHTML='';document.getElementById('quizRes').innerText='';q.opts.forEach((opt,i)=>{let b=document.createElement('button');b.className='quizOpt';b.innerText=opt;b.onclick=()=>{if(i===q.ans){b.classList.add('correct');document.getElementById('quizRes').innerText='✅ صحيح! +25';addPoints(25,'Quiz');}else{b.classList.add('wrong');document.getElementById('quizRes').innerText='❌ غلط! الجواب: '+q.opts[q.ans];}};o.appendChild(b);});}
 
 // ===== REACTION =====
-let reactStart=0, reactTimer;
-function startReact(){ let box=document.getElementById('reactBox'); box.style.background='#ff4757'; box.innerText='⏳ تسنا... ملي يولي خضر ورك بسرعة!'; clearTimeout(reactTimer); reactTimer=setTimeout(()=>{ box.style.background='#00c853'; box.innerText='🟢 ورك دابااا!'; reactStart=Date.now(); }, Math.random()*2000+1000); }
-function reactClick(){ let box=document.getElementById('reactBox'); if(box.style.background==='rgb(0, 200, 83)'||box.style.background==='#00c853'||box.innerText.includes('ورك دابا')){ let ms=Date.now()-reactStart; box.innerText='⚡ سرعتك: '+ms+'ms'; box.style.background='#a259ff'; if(ms<300){ addPoints(50,'Reaction'); } else if(ms<500){ addPoints(20,'Reaction'); } } }
+let reactStart=0,reactTimer;
+function startReact(){let box=document.getElementById('reactBox');box.style.background='#ff4757';box.innerText='⏳ تسنا... ملي يولي خضر ورك!';clearTimeout(reactTimer);reactTimer=setTimeout(()=>{box.style.background='#00c853';box.innerText='🟢 ورك دابااا!';reactStart=Date.now();},Math.random()*2000+1000);}
+function reactClick(){let box=document.getElementById('reactBox');if(box.innerText.includes('ورك دابا')){let ms=Date.now()-reactStart;box.innerText='⚡ سرعتك: '+ms+'ms';box.style.background='#a259ff';if(ms<300)addPoints(50,'Reaction');else if(ms<500)addPoints(20,'Reaction');}}
 
 // ===== RPS =====
-function playRPS(user){ let opts=['🪨','📄','✂️']; let comp=opts[Math.floor(Math.random()*3)]; let res=''; if(user===comp) res='🤝 تعادل!'; else if((user==='🪨'&&comp==='✂️')||(user==='📄'&&comp==='🪨')||(user==='✂️'&&comp==='📄')){ res='🎉 ربحتي! +20 نقطة'; addPoints(20,'حجرة ورقة مقص'); } else res='💥 خسرتي!'; document.getElementById('rpsRes').innerHTML='نتا: '+user+' | الكمبيوتر: '+comp+'<br>'+res; }
+function playRPS(user){let opts=['🪨','📄','✂️'];let comp=opts[Math.floor(Math.random()*3)];let res='';if(user===comp)res='🤝 تعادل!';else if((user==='🪨'&&comp==='✂️')||(user==='📄'&&comp==='🪨')||(user==='✂️'&&comp==='📄')){res='🎉 ربحتي! +20';addPoints(20,'RPS');}else res='💥 خسرتي!';document.getElementById('rpsRes').innerHTML='نتا: '+user+' | الكمبيوتر: '+comp+'<br>'+res;}
 </script>
 </body>
 </html>
