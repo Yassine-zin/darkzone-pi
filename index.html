@@ -875,6 +875,42 @@ if (Pi && typeof Pi.init === "function") {
   try { Pi.init({ version: "2.0", sandbox: false }); } catch (e) {}
 }
 
+let adNetworkSupported = false;
+let roundCounter = 0;
+
+(async () => {
+  if (Pi && typeof Pi.nativeFeaturesList === "function") {
+    try {
+      const features = await Pi.nativeFeaturesList();
+      adNetworkSupported = Array.isArray(features) && features.includes("ad_network");
+    } catch (e) {
+      adNetworkSupported = false;
+    }
+  }
+})();
+
+async function showInterstitialIfReady() {
+  if (!adNetworkSupported || !Pi || !Pi.Ads) return;
+  try {
+    const readyRes = await Pi.Ads.isAdReady("interstitial");
+    if (readyRes && readyRes.ready) {
+      await Pi.Ads.showAd("interstitial");
+      return;
+    }
+    const reqRes = await Pi.Ads.requestAd("interstitial");
+    if (reqRes && reqRes.result === "AD_LOADED") {
+      await Pi.Ads.showAd("interstitial");
+    }
+  } catch (e) {}
+}
+
+function maybeShowRoundAd() {
+  roundCounter += 1;
+  if (roundCounter % 2 === 0) {
+    showInterstitialIfReady();
+  }
+}
+
 let coins = parseInt(localStorage.getItem("darkzone_coins") || "0", 10);
 let score = parseInt(localStorage.getItem("darkzone_score") || "0", 10);
 let played = parseInt(localStorage.getItem("darkzone_played") || "0", 10);
@@ -1159,6 +1195,7 @@ function rUpdate() {
         rPlaying = false; clearInterval(rLoop); clearInterval(rSpawn);
         played += 1; addSilent(rScore + rCoins * 10);
         notify("💥 سالات! Score: " + rScore + " | 🪙 " + rCoins);
+        maybeShowRoundAd();
         return;
       }
     }
@@ -1259,6 +1296,7 @@ function kUpdate() {
         kPlaying = false; clearInterval(kLoop); clearInterval(kSpawn);
         played += 1; addSilent(kScore + kCoins * 10);
         notify("💥 سالات السباق! Score: " + kScore);
+        maybeShowRoundAd();
         return;
       }
     }
@@ -1309,6 +1347,7 @@ function sUpdate() {
     sPlaying = false; clearInterval(sLoop);
     played += 1; addSilent(sScore);
     notify("💥 سالات! Score: " + sScore);
+    maybeShowRoundAd();
     return;
   }
   sSnake.unshift(head);
@@ -1381,6 +1420,7 @@ function mUpdate() {
         mPlaying = false; clearInterval(mLoop); clearInterval(mSpawn);
         played += 1; addSilent(mScore);
         notify("💥 طحتي! Score: " + mScore);
+        maybeShowRoundAd();
         return;
       } else {
         mScore += 20;
