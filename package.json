@@ -1,0 +1,9 @@
+{
+  "name": "darkzone-pi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "stellar-sdk": "^12.3.0"
+  }
+}
