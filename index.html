@@ -647,6 +647,17 @@
       </div>
     </div>
 
+    <div class="grid" style="margin-top:11px">
+      <div class="card" style="grid-column: span 2;">
+        <div>
+          <div class="emoji">👑</div>
+          <h3>Premium Pack</h3>
+          <p>ادفع 0.00001 π واربح +500 Coins و +500 Points</p>
+        </div>
+        <button class="play-btn gold" id="premiumBtn" onclick="buyPremium()">شراء بـ 0.00001 π</button>
+      </div>
+    </div>
+
     <div class="section-title">
       <h2>✨ ألعاب سريعة</h2>
       <small>6 ألعاب خفيفة</small>
@@ -966,17 +977,110 @@ function showPage(id) {
   window.scrollTo(0, 0);
 }
 
+let piUser = null;
+let premiumBusy = false;
+
+async function onIncompletePayment(payment) {
+  try {
+    if (payment && payment.transaction && payment.transaction.txid) {
+      await fetch("/api/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentId: payment.identifier, txid: payment.transaction.txid })
+      });
+    }
+  } catch (e) {}
+}
+
 async function piSignIn() {
   if (!Pi || typeof Pi.authenticate !== "function") {
     notify("افتح داخل Pi Browser لتسجيل الدخول");
-    return;
+    return null;
   }
   try {
-    const auth = await Pi.authenticate(["username", "payments"], () => {});
+    const auth = await Pi.authenticate(["username", "payments"], onIncompletePayment);
+    piUser = auth.user;
     document.getElementById("piUserLine").textContent = "متصل بـ Pi: @" + auth.user.username;
     notify("✅ مرحباً @" + auth.user.username);
+    return auth;
   } catch (e) {
     notify("تم إلغاء تسجيل الدخول");
+    return null;
+  }
+}
+
+async function postJson(url, payload) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+async function buyPremium() {
+  if (premiumBusy) return;
+  if (!Pi || typeof Pi.createPayment !== "function") {
+    notify("افتح داخل Pi Browser للدفع");
+    return;
+  }
+  const btn = document.getElementById("premiumBtn");
+  premiumBusy = true;
+  btn.disabled = true;
+  btn.textContent = "⏳ جاري الدفع...";
+  const unlock = () => {
+    premiumBusy = false;
+    btn.disabled = false;
+    btn.textContent = "شراء بـ 0.00001 π";
+  };
+  try {
+    if (!piUser) {
+      const auth = await piSignIn();
+      if (!auth) { unlock(); return; }
+    }
+    Pi.createPayment(
+      {
+        amount: 0.00001,
+        memo: "DarkZone Premium Pack +500 Coins",
+        metadata: { item: "premium_pack_500" }
+      },
+      {
+        onReadyForServerApproval: async (paymentId) => {
+          try {
+            await postJson("/api/approve", { paymentId });
+          } catch (e) {
+            notify("❌ فشل التأكيد: " + e.message);
+            unlock();
+          }
+        },
+        onReadyForServerCompletion: async (paymentId, txid) => {
+          try {
+            await postJson("/api/complete", { paymentId, txid });
+            coins += 500;
+            score += 500;
+            save();
+            notify("👑 مبروك! +500 Coins و +500 Points");
+          } catch (e) {
+            notify("❌ فشل إكمال الدفع: " + e.message);
+          } finally {
+            unlock();
+          }
+        },
+        onCancel: () => {
+          notify("تم إلغاء الدفع");
+          unlock();
+        },
+        onError: (error) => {
+          notify("❌ خطأ في الدفع: " + (error && error.message ? error.message : "حاول عاود"));
+          unlock();
+        }
+      }
+    );
+  } catch (e) {
+    notify("❌ ما قدرناش نبداو الدفع");
+    unlock();
   }
 }
 
